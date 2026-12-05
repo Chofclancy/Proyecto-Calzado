@@ -1,0 +1,13 @@
+# Dependencias (en cualquier subcarpeta: frontend o backend)
+node_modules/
+
+# Variables de entorno y credenciales (CRÍTICO: nunca subir contraseñas ni URIs de BD)
+.env
+.env.local
+.env.*.local
+
+# Archivos del sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
