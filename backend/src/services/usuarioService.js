@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const Usuario = require('../models/Usuario');
 const AppError = require('../utils/AppError');
 
@@ -21,6 +22,34 @@ async function registrar(datos) {
     return respuesta;
 }
 
+async function login(datos) {
+    const usuario = await Usuario.findOne({ correo: datos.correo.toLowerCase() }).select('+password');
+    if (!usuario) {
+        throw new AppError('Correo o contraseña incorrectos', 401);
+    }
+
+    const coincide = await bcrypt.compare(datos.password, usuario.password);
+    if (!coincide) {
+        throw new AppError('Correo o contraseña incorrectos', 401);
+    }
+
+    const token = jwt.sign({ id: usuario._id }, process.env.JWT_SECRET, { expiresIn: '1d' });
+
+    const respuesta = usuario.toObject();
+    delete respuesta.password;
+    return { token: token, usuario: respuesta };
+}
+
+async function obtenerPorId(id) {
+    const usuario = await Usuario.findById(id);
+    if (!usuario) {
+        throw new AppError('Usuario no encontrado', 404);
+    }
+    return usuario;
+}
+
 module.exports = {
-    registrar: registrar
+    registrar: registrar,
+    login: login,
+    obtenerPorId: obtenerPorId
 };
