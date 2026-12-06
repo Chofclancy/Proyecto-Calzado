@@ -33,8 +33,7 @@ async function login(datos) {
         throw new AppError('Correo o contraseña incorrectos', 401);
     }
 
-    const token = jwt.sign({ id: usuario._id }, process.env.JWT_SECRET, { expiresIn: '1d' });
-
+        const token = jwt.sign({ id: usuario._id, rol: usuario.rol }, process.env.JWT_SECRET, { expiresIn: '1d' });
     const respuesta = usuario.toObject();
     delete respuesta.password;
     return { token: token, usuario: respuesta };
