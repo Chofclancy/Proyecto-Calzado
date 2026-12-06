@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 
+
 async function conectarDB() {
     if (!process.env.MONGODB_URI) {
         throw new Error('Falta MONGODB_URI en el archivo .env');

@@ -6,13 +6,27 @@ const imagenSchema = Joi.object({
     orden: Joi.number().integer().min(0).default(0)
 });
 
-const estilosSchema = Joi.object({
-    codigo: Joi.string().trim().required(),
-    nombre: Joi.string().trim().required(),
-    precio: Joi.number().min(0).required(),
+const camposEstilo = {
+    codigo: Joi.string().trim(),
+    nombre: Joi.string().trim(),
+    precio: Joi.number().min(0),
     notas: Joi.string().trim().allow(''),
-    imagenPrincipal: Joi.string().trim().uri({ scheme: ['http', 'https'] }).required(),
-    imagenes: Joi.array().items(imagenSchema).default([])
+    imagenPrincipal: Joi.string().trim().uri({ scheme: ['http', 'https'] }),
+    imagenes: Joi.array().items(imagenSchema)
+};
+
+const crearEstiloSchema = Joi.object({
+    ...camposEstilo,
+    codigo: camposEstilo.codigo.required(),
+    nombre: camposEstilo.nombre.required(),
+    precioPar: camposEstilo.precio.required(),
+    imagenPrincipal: camposEstilo.imagenPrincipal.required(),
+    imagenes: camposEstilo.imagenes.default([])
 });
 
-module.exports = estilosSchema;
+const actualizarEstiloSchema = Joi.object(camposEstilo).min(1);
+
+module.exports = {
+    crear: crearEstiloSchema,
+    actualizar: actualizarEstiloSchema
+};
