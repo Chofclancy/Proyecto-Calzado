@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const AppError = require('../utils/AppError');
 
-function verificarToken(req, res, next) {
+function autenticar(req, res, next) {
     const cabecera = req.headers.authorization;
 
     if (!cabecera || !cabecera.startsWith('Bearer ')) {
@@ -13,6 +13,7 @@ function verificarToken(req, res, next) {
     try {
         const datos = jwt.verify(token, process.env.JWT_SECRET);
         req.usuarioId = datos.id;
+        req.usuarioRol = datos.rol;
     } catch (error) {
         return next(new AppError('Sesión inválida o expirada', 401));
     }
@@ -20,6 +21,19 @@ function verificarToken(req, res, next) {
     next();
 }
 
+function autorizar() {
+    const rolesPermitidos = Array.from(arguments);
+
+    return function (req, res, next) {
+        if (rolesPermitidos.indexOf(req.usuarioRol) === -1) {
+            return next(new AppError('No tienes permiso para realizar esta acción', 403));
+        }
+        next();
+    };
+}
+
 module.exports = {
-    verificarToken: verificarToken
+    autenticar: autenticar,
+    verificarToken: autenticar,
+    autorizar: autorizar
 };
