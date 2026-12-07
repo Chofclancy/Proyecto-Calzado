@@ -4,7 +4,7 @@ const mongoose = require('mongoose');
 const tareaSchema = new mongoose.Schema({
     estilo: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Estilo',
+        ref: 'Estilos',
         required: true
     },
     fecha: {
