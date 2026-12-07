@@ -1,19 +1,17 @@
 const mongoose = require('mongoose');
 
-//subdocumento para cada tarea realizada por el pespuntador
+//Subdocumento para cada tarea realizada por el pespuntador
 const tareaSchema = new mongoose.Schema({
     estilo: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Estilo',
         required: true
     },
-
     fecha: {
         type: Date,
         required: true,
         default: Date.now
     },
-
     pares: {
         type: Number,
         required: true,
@@ -23,7 +21,11 @@ const tareaSchema = new mongoose.Schema({
             message: 'La cantidad de pares debe ser un número entero'
         }
     },
-
+    precioPorPar: {
+        type: Number,
+        required: true,
+        min: 0
+    },
     subtotal: {
         type: Number,
         required: true,
@@ -31,57 +33,47 @@ const tareaSchema = new mongoose.Schema({
     }
 });
 
-//modelo principal de nómina
 const nominaSchema = new mongoose.Schema({
-
     usuario: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Usuario',
         required: true
     },
-
-    fechaInicio: {
+    fechaApertura: {
         type: Date,
         required: true,
         default: Date.now
     },
-
     fechaCierre: {
         type: Date,
         default: null
     },
-
     estado: {
         type: String,
         enum: ['abierta', 'cerrada'],
         default: 'abierta',
         required: true
     },
-
     totalPares: {
         type: Number,
         default: 0,
         min: 0
     },
-
-    totalGanado: {
+    totalPagar: {
         type: Number,
         default: 0,
         min: 0
     },
-
     notas: {
         type: String,
         trim: true,
         maxlength: 500,
         default: ''
     },
-
     tareas: {
         type: [tareaSchema],
         default: []
     }
-
 }, {
     timestamps: true
 });
