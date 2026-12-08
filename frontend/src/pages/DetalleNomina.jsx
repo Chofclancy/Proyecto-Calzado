@@ -76,6 +76,15 @@ function DetalleNomina() {
                 </span>
             </section>
 
+            {nomina.estado === 'abierta' && (
+                <Link
+                    to={`/nominas/${id}/tareas/nueva`}
+                    className="nomina-volver"
+                >
+                    + Registrar tarea
+                </Link>
+            )}
+
             <section className="nomina-resumen">
                 <article className="nomina-resumen-card">
                     <span>Fecha de apertura</span>

@@ -11,6 +11,7 @@ import DetalleNomina from './pages/DetalleNomina';
 import Pendiente from './pages/Pendiente';
 import SinPermiso from './pages/SinPermiso';
 import NoEncontrada from './pages/NoEncontrada';
+import RegistrarTarea from './pages/RegistrarTarea';
 
 function App() {
     return (
@@ -29,6 +30,8 @@ function App() {
 
                     <Route path="/nominas" element={<RutaPrivada><Pendiente titulo="Mis nóminas" /></RutaPrivada>} />
                     <Route path="/nominas/:id" element={<RutaPrivada><DetalleNomina /></RutaPrivada>} />
+
+                    <Route path="/nominas/:id/tareas/nueva" element={<RutaPrivada><RegistrarTarea /></RutaPrivada>}/>
 
                     <Route path="/usuarios" element={<RutaPrivada roles={['dueño']}><Pendiente titulo="Usuarios" /></RutaPrivada>} />
 

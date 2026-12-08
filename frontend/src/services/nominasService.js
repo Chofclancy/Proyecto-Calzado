@@ -21,4 +21,11 @@ async function abrir() {
     return pedir('/nominas', { metodo: 'POST' });
 }
 
-export { obtenerPorId, listar, abrir };
+async function registrarTarea(nominaId, datos) {
+    return pedir(`/nominas/${nominaId}/tareas`, {
+        metodo: 'POST',
+        cuerpo: datos
+    });
+}
+
+export { obtenerPorId, listar, abrir, registrarTarea};
