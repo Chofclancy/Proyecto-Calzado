@@ -2,6 +2,7 @@ import { useState, useContext } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AuthContext from '../context/AuthContext';
 import * as authService from '../services/authService';
+import './Auth.css';
 
 function Registro() {
     const auth = useContext(AuthContext);
@@ -58,52 +59,116 @@ function Registro() {
     }
 
     return (
-        <div className="tarjeta">
-            <h1>Crear cuenta</h1>
+        <section className="auth-page auth-page--register" aria-labelledby="auth-title">
+            <aside className="auth-showcase">
+                <div className="auth-brand">
+                    <span className="auth-brand-mark" aria-hidden="true">C</span>
+                    <span>CALZADO</span>
+                </div>
 
-            <form onSubmit={enviar}>
-                <label htmlFor="nombre">Nombre</label>
-                <input
-                    id="nombre"
-                    type="text"
-                    value={nombre}
-                    onChange={function (evento) { setNombre(evento.target.value); }}
-                />
+                <div className="auth-showcase-message">
+                    <p className="auth-kicker">Un mejor comienzo</p>
+                    <h2>Tu experiencia y tu oficio, ahora mejor organizados.</h2>
+                    <p>Crea tu cuenta para consultar estilos y llevar tus notas de trabajo contigo.</p>
+                </div>
 
-                <label htmlFor="correo">Correo</label>
-                <input
-                    id="correo"
-                    type="email"
-                    value={correo}
-                    onChange={function (evento) { setCorreo(evento.target.value); }}
-                />
+                <div className="auth-showcase-footer">
+                    <span className="auth-showcase-dot" aria-hidden="true" />
+                    <span>Hecho para el trabajo de cada día</span>
+                </div>
+            </aside>
 
-                <label htmlFor="password">Contraseña</label>
-                <input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={function (evento) { setPassword(evento.target.value); }}
-                />
+            <div className="auth-card">
+                <div className="auth-form-content">
+                    <header className="auth-form-heading">
+                        <p className="auth-eyebrow">Registro de usuario</p>
+                        <h1 id="auth-title">Crea tu cuenta</h1>
+                        <p>Completa tus datos para empezar.</p>
+                    </header>
 
-                <label htmlFor="confirmacion">Repite la contraseña</label>
-                <input
-                    id="confirmacion"
-                    type="password"
-                    value={confirmacion}
-                    onChange={function (evento) { setConfirmacion(evento.target.value); }}
-                />
+                    <form className="auth-form" onSubmit={enviar}>
+                        <label className="auth-field" htmlFor="nombre">
+                            Nombre
+                            <input
+                                className="auth-input"
+                                id="nombre"
+                                name="nombre"
+                                type="text"
+                                autoComplete="name"
+                                placeholder="Tu nombre"
+                                value={nombre}
+                                onChange={function (evento) { setNombre(evento.target.value); }}
+                                required
+                            />
+                        </label>
 
-                {error !== '' && <p className="error">{error}</p>}
-                {enviando && <p className="mensaje">Creando cuenta...</p>}
+                        <label className="auth-field" htmlFor="correo">
+                            Correo electrónico
+                            <input
+                                className="auth-input"
+                                id="correo"
+                                name="correo"
+                                type="email"
+                                autoComplete="email"
+                                placeholder="tu@taller.com"
+                                value={correo}
+                                onChange={function (evento) { setCorreo(evento.target.value); }}
+                                required
+                            />
+                        </label>
 
-                <button type="submit" disabled={enviando}>Registrarme</button>
-            </form>
+                        <label className="auth-field" htmlFor="password">
+                            Contraseña
+                            <input
+                                className="auth-input"
+                                id="password"
+                                name="password"
+                                type="password"
+                                autoComplete="new-password"
+                                placeholder="Mínimo 6 caracteres"
+                                value={password}
+                                onChange={function (evento) { setPassword(evento.target.value); }}
+                                required
+                            />
+                        </label>
 
-            <p className="enlace-abajo">
-                ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
-            </p>
-        </div>
+                        <label className="auth-field" htmlFor="confirmacion">
+                            Repite la contraseña
+                            <input
+                                className="auth-input"
+                                id="confirmacion"
+                                name="confirmacion"
+                                type="password"
+                                autoComplete="new-password"
+                                placeholder="Vuelve a escribirla"
+                                value={confirmacion}
+                                onChange={function (evento) { setConfirmacion(evento.target.value); }}
+                                required
+                            />
+                        </label>
+
+                        {error !== '' && (
+                            <p className="auth-message auth-message--error" role="alert">{error}</p>
+                        )}
+                        {enviando && (
+                            <p className="auth-message auth-message--loading" aria-live="polite">
+                                Preparando tu cuenta...
+                            </p>
+                        )}
+
+                        <button className="auth-submit" type="submit" disabled={enviando}>
+                            {enviando ? 'Creando cuenta...' : 'Crear mi cuenta'}
+                        </button>
+                    </form>
+
+                    <p className="auth-assurance">Tus datos se usan para gestionar el acceso a tu cuenta.</p>
+                </div>
+
+                <p className="auth-switch">
+                    ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
+                </p>
+            </div>
+        </section>
     );
 }
 

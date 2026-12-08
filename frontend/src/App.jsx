@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/NavBar';
+import './App.css';
 import RutaPrivada from './components/RutaPrivada';
 import Login from './pages/Login';
 import Registro from './pages/Registro';
@@ -12,7 +13,7 @@ import NoEncontrada from './pages/NoEncontrada';
 
 function App() {
     return (
-        <div>
+        <div className="app-shell">
             <Navbar />
 
             <main className="contenido">
