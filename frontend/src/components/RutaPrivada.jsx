@@ -6,7 +6,14 @@ function RutaPrivada(props) {
     const auth = useContext(AuthContext);
 
     if (auth.cargando) {
-        return <p className="mensaje">Cargando sesión...</p>;
+        return (
+            <div className="loading-page" role="status" aria-live="polite">
+                <div className="loading-card state-card">
+                    <span className="loading-spinner" aria-hidden="true" />
+                    <span className="state-message">Cargando tu espacio de trabajo...</span>
+                </div>
+            </div>
+        );
     }
 
     if (auth.usuario === null) {

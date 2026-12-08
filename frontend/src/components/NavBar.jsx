@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import AuthContext from '../context/AuthContext';
 
 function Navbar() {
@@ -19,22 +19,22 @@ function Navbar() {
 
     return (
         <nav className="navbar">
-            <Link to="/" className="navbar-marca">Calzado</Link>
+            <NavLink to="/" className="navbar-marca">Calzado</NavLink>
 
             <div className="navbar-enlaces">
-                {haySesion && <Link to="/">Inicio</Link>}
-                {haySesion && <Link to="/estilos">Estilos</Link>}
-                {haySesion && <Link to="/nominas">Mis nóminas</Link>}
-                {esDueno && <Link to="/usuarios">Usuarios</Link>}
-                {!haySesion && <Link to="/login">Iniciar sesión</Link>}
-                {!haySesion && <Link to="/registro">Registrarse</Link>}
+                {haySesion && <NavLink to="/" end>Inicio</NavLink>}
+                {haySesion && <NavLink to="/estilos">Estilos</NavLink>}
+                {haySesion && <NavLink to="/nominas">Mis nóminas</NavLink>}
+                {esDueno && <NavLink to="/usuarios">Usuarios</NavLink>}
+                {!haySesion && <NavLink to="/login">Iniciar sesión</NavLink>}
+                {!haySesion && <NavLink to="/registro">Registrarse</NavLink>}
                 {haySesion && (
                     <span className="navbar-usuario">
                         {auth.usuario.nombre} ({auth.usuario.rol})
                     </span>
                 )}
                 {haySesion && (
-                    <button className="boton-salir" onClick={salir}>Cerrar sesión</button>
+                    <button className="boton-salir" type="button" onClick={salir}>Cerrar sesión</button>
                 )}
             </div>
         </nav>

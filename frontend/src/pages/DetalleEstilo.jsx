@@ -7,6 +7,7 @@ import {
     actualizarNota,
     eliminarNota
 } from '../services/notasService';
+import './DetalleEstilo.css';
 
 export default function DetalleEstilo() {
     const { id } = useParams();
@@ -84,118 +85,169 @@ export default function DetalleEstilo() {
         }
     }
 
-    if (cargando) return <p style={{ padding: '1.5rem' }}>Cargando detalle...</p>;
-    if (error) return <p style={{ padding: '1.5rem', color: 'crimson' }}>{error}</p>;
-    if (!estilo) return null;
+    if (cargando) {
+        return (
+            <div className="loading-page detail-loading" role="status" aria-live="polite">
+                <div className="loading-card state-card">
+                    <span className="loading-spinner" aria-hidden="true" />
+                    <span className="state-message">Cargando detalle del estilo...</span>
+                </div>
+            </div>
+        );
+    }
 
-    const todasLasFotos = [estilo.fotoPrincipal, ...(estilo.fotos || [])];
+    if (error) {
+        return (
+            <div className="status-page">
+                <section className="status-card state-card" role="alert">
+                    <span className="status-symbol" aria-hidden="true">!</span>
+                    <p className="page-eyebrow">No se pudo cargar</p>
+                    <h1 className="page-title">Ocurrió un problema</h1>
+                    <p className="page-description">{error}</p>
+                    <button className="app-button app-button--primary" type="button" onClick={cargarDatos}>
+                        Intentar de nuevo
+                    </button>
+                </section>
+            </div>
+        );
+    }
+
+    if (!estilo) {
+        return (
+            <div className="status-page">
+                <section className="status-card state-card">
+                    <span className="status-symbol" aria-hidden="true">?</span>
+                    <p className="page-eyebrow">Catálogo</p>
+                    <h1 className="page-title">Estilo no disponible</h1>
+                    <p className="page-description">No encontramos la información de este estilo.</p>
+                    <Link className="app-button app-button--primary" to="/estilos">Volver al catálogo</Link>
+                </section>
+            </div>
+        );
+    }
+
+    const todasLasFotos = [estilo.fotoPrincipal, ...(estilo.imagenes || [])];
 
     return (
-        <div style={{ maxWidth: '900px', margin: '0 auto', padding: '1.5rem' }}>
-            <Link to="/estilos">← Volver al catálogo</Link>
+        <div className="page-container detail-page">
+            <Link className="detail-back" to="/estilos">
+                <span aria-hidden="true">←</span> Volver al catálogo
+            </Link>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', marginTop: '1rem' }}>
-                {/* Galería de fotos */}
-                <div>
-                    <img
-                        src={fotoActiva}
-                        alt={estilo.nombre}
-                        style={{ width: '100%', height: '320px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #ddd' }}
-                    />
+            <div className="detail-product">
+                <section className="detail-gallery" aria-label="Galería del estilo">
+                    <div className="detail-main-image-wrap">
+                        <img className="detail-main-image" src={fotoActiva} alt={estilo.nombre} />
+                    </div>
                     {todasLasFotos.length > 1 && (
-                        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
+                        <div className="detail-thumbnails" aria-label="Otras imágenes">
                             {todasLasFotos.map((url, idx) => (
-                                <img
-                                    key={idx}
-                                    src={url}
-                                    alt={`Vista ${idx + 1}`}
+                                <button
+                                    className="detail-thumbnail"
+                                    key={url + idx}
+                                    type="button"
+                                    aria-label={`Ver imagen ${idx + 1}`}
+                                    aria-pressed={fotoActiva === url}
                                     onClick={() => setFotoActiva(url)}
-                                    style={{
-                                        width: '64px',
-                                        height: '64px',
-                                        objectFit: 'cover',
-                                        borderRadius: '4px',
-                                        cursor: 'pointer',
-                                        border: fotoActiva === url ? '2px solid #2b6cb0' : '1px solid #ccc'
-                                    }}
-                                />
+                                >
+                                    <img src={url} alt="" />
+                                </button>
                             ))}
                         </div>
                     )}
-                </div>
+                </section>
 
-                {/* Información del estilo */}
-                <div>
-                    <span style={{ backgroundColor: '#eee', padding: '0.25rem 0.6rem', borderRadius: '4px', fontWeight: 'bold' }}>
-                        {estilo.codigo}
-                    </span>
-                    <h1 style={{ margin: '0.75rem 0' }}>{estilo.nombre}</h1>
-                    <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#2b6cb0' }}>
-                        ${Number(estilo.precioPorPar).toFixed(2)} por par
-                    </p>
-                </div>
+                <section className="detail-info state-card">
+                    <span className="detail-code">{estilo.codigo}</span>
+                    <h1 className="detail-title">{estilo.nombre}</h1>
+                    <p className="detail-price-label">Precio por par</p>
+                    <p className="detail-price">${Number(estilo.precioPorPar).toFixed(2)}</p>
+                </section>
             </div>
 
-            <hr style={{ margin: '2rem 0' }} />
+            <section className="detail-notes state-card" aria-labelledby="notes-title">
+                <header className="detail-note-heading">
+                    <p className="page-eyebrow">Espacio personal</p>
+                    <h2 id="notes-title">Mis notas privadas</h2>
+                    <p>Guarda recordatorios técnicos de este estilo. Solo tú puedes verlos y editarlos.</p>
+                </header>
 
-            {/* Sección de Notas Privadas */}
-            <section>
-                <h2>Mis notas privadas sobre este estilo</h2>
-                <p style={{ fontSize: '0.9rem', color: '#555' }}>
-                    Solo tú puedes ver, editar o eliminar estas notas.
-                </p>
+                {errorNota && <p className="detail-notes-error" role="alert">{errorNota}</p>}
 
-                {errorNota && <p style={{ color: 'crimson' }}>{errorNota}</p>}
-
-                <form onSubmit={manejarCrearNota} style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem' }}>
+                <form className="detail-note-form" onSubmit={manejarCrearNota}>
                     <textarea
+                        className="detail-note-input"
                         rows="2"
-                        placeholder="Escribe un recordatorio técnico (ej. usar aguja #16, tensión alta)..."
+                        aria-label="Nueva nota privada"
+                        placeholder="Escribe un recordatorio para tu trabajo..."
                         value={nuevaNota}
                         onChange={(e) => setNuevaNota(e.target.value)}
-                        style={{ flex: 1, padding: '0.5rem' }}
                     />
-                    <button type="submit" style={{ padding: '0 1rem', cursor: 'pointer' }}>
-                        Agregar nota
-                    </button>
+                    <button className="app-button app-button--primary" type="submit">Agregar nota</button>
                 </form>
 
                 {notas.length === 0 ? (
-                    <p style={{ color: '#666' }}>Aún no has escrito notas para este estilo.</p>
+                    <p className="detail-notes-empty">Aún no tienes notas para este estilo.</p>
                 ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    <div className="detail-notes-list">
                         {notas.map((nota) => (
-                            <div key={nota._id} style={{ border: '1px solid #ddd', borderRadius: '6px', padding: '0.75rem' }}>
+                            <article className="detail-note-card" key={nota._id}>
                                 {editandoId === nota._id ? (
                                     <>
                                         <textarea
+                                            className="detail-note-input detail-edit-area"
                                             rows="2"
+                                            aria-label="Editar nota privada"
                                             value={textoEditado}
                                             onChange={(e) => setTextoEditado(e.target.value)}
-                                            style={{ width: '100%', padding: '0.4rem', marginBottom: '0.5rem' }}
                                         />
-                                        <div style={{ display: 'flex', gap: '0.5rem' }}>
-                                            <button onClick={() => manejarGuardarEdicion(nota._id)}>Guardar</button>
-                                            <button onClick={() => setEditandoId(null)}>Cancelar</button>
+                                        <div className="detail-note-actions">
+                                            <button
+                                                className="app-button app-button--primary"
+                                                type="button"
+                                                onClick={() => manejarGuardarEdicion(nota._id)}
+                                            >
+                                                Guardar
+                                            </button>
+                                            <button
+                                                className="app-button app-button--secondary"
+                                                type="button"
+                                                onClick={() => setEditandoId(null)}
+                                            >
+                                                Cancelar
+                                            </button>
                                         </div>
                                     </>
                                 ) : (
                                     <>
-                                        <p style={{ margin: '0 0 0.5rem 0' }}>{nota.texto}</p>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem', color: '#666' }}>
-                                            <span>{new Date(nota.fecha).toLocaleDateString()}</span>
-                                            <div style={{ display: 'flex', gap: '0.5rem' }}>
-                                                <button onClick={() => { setEditandoId(nota._id); setTextoEditado(nota.texto); }}>
+                                        <p className="detail-note-text">{nota.texto}</p>
+                                        <div className="detail-note-footer">
+                                            <time dateTime={nota.fecha}>
+                                                {new Date(nota.fecha).toLocaleDateString()}
+                                            </time>
+                                            <div className="detail-note-actions">
+                                                <button
+                                                    className="app-button app-button--secondary"
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setEditandoId(nota._id);
+                                                        setTextoEditado(nota.texto);
+                                                    }}
+                                                >
                                                     Editar
                                                 </button>
-                                                <button onClick={() => manejarEliminarNota(nota._id)}>
+                                                <button
+                                                    className="app-button app-button--danger"
+                                                    type="button"
+                                                    onClick={() => manejarEliminarNota(nota._id)}
+                                                >
                                                     Eliminar
                                                 </button>
                                             </div>
                                         </div>
                                     </>
                                 )}
-                            </div>
+                            </article>
                         ))}
                     </div>
                 )}

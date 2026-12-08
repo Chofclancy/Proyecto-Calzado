@@ -1,0 +1,230 @@
+.dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+.dashboard-welcome {
+  position: relative;
+  display: flex;
+  min-height: 260px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  overflow: hidden;
+  padding: clamp(30px, 5vw, 58px);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 86% 12%, rgba(210, 154, 103, 0.21), transparent 30%),
+    linear-gradient(135deg, #304d40 0%, #20382f 100%);
+  color: #fff;
+}
+
+.dashboard-welcome::after {
+  position: absolute;
+  right: -110px;
+  bottom: -270px;
+  width: 520px;
+  height: 520px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.dashboard-welcome-copy,
+.dashboard-welcome-meta {
+  position: relative;
+  z-index: 1;
+}
+
+.dashboard-welcome-copy {
+  max-width: 670px;
+}
+
+.dashboard-kicker {
+  margin: 0;
+  color: #c6d2c8;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.dashboard-welcome h1 {
+  margin: 14px 0 12px;
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 1.04;
+}
+
+.dashboard-welcome-copy > p:last-child {
+  max-width: 560px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.dashboard-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.dashboard-role::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e3b486;
+  content: "";
+}
+
+.dashboard-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.dashboard-section-heading h2 {
+  margin: 6px 0 0;
+  color: var(--color-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.65rem;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.75fr);
+  gap: 18px;
+}
+
+.dashboard-action-card,
+.dashboard-profile-card {
+  min-height: 225px;
+  padding: 26px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.dashboard-action-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: hidden;
+  text-decoration: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.dashboard-action-card::after {
+  position: absolute;
+  right: -38px;
+  bottom: -90px;
+  width: 220px;
+  height: 220px;
+  border: 1px solid #e8eee8;
+  border-radius: 50%;
+  content: "";
+}
+
+.dashboard-action-card:hover {
+  transform: translateY(-2px);
+  border-color: #cbd8cc;
+  box-shadow: 0 14px 32px rgba(32, 42, 36, 0.08);
+}
+
+.dashboard-card-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #edf3ed;
+  color: var(--color-brand);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.dashboard-action-card h3,
+.dashboard-profile-card h3 {
+  margin: 22px 0 8px;
+  color: var(--color-ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.dashboard-action-card p,
+.dashboard-profile-card p {
+  max-width: 440px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.dashboard-card-link {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-top: 20px;
+  color: var(--color-brand);
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.dashboard-profile-card {
+  background: #f0f3ee;
+}
+
+.dashboard-profile-card .dashboard-role-label {
+  display: inline-flex;
+  margin-top: 18px;
+  padding: 7px 10px;
+  border: 1px solid #d5e0d5;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-brand);
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .dashboard-welcome {
+    min-height: 0;
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 32px;
+  }
+
+  .dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-welcome {
+    padding: 26px 22px;
+  }
+
+  .dashboard-action-card,
+  .dashboard-profile-card {
+    min-height: 205px;
+    padding: 22px;
+  }
+}

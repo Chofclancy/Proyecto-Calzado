@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { obtenerEstilos } from '../services/estilosService';
+import './Estilos.css';
 
 export default function Estilos() {
     const [estilos, setEstilos] = useState([]);
@@ -53,7 +54,7 @@ export default function Estilos() {
         setPrecioMin('');
         setPrecioMax('');
         setPage(1);
-        // Llamamos directo con valores vacíos porque setState es asíncrono
+        setError('');
         setCargando(true);
         obtenerEstilos({ page: 1, limit: 8 })
             .then((res) => {
@@ -65,119 +66,142 @@ export default function Estilos() {
     }
 
     return (
-        <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '1.5rem' }}>
-            <h1>Catálogo de Estilos</h1>
+        <div className="page-container catalog-page">
+            <header className="page-header">
+                <p className="page-eyebrow">Colección</p>
+                <h1 className="page-title">Estilos de calzado</h1>
+                <p className="page-description">
+                    Consulta los modelos disponibles y encuentra sus especificaciones.
+                </p>
+            </header>
 
-            {/* Barra de búsqueda y filtros */}
-            <form onSubmit={manejarBuscar} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.5rem' }}>
-                <input
-                    type="text"
-                    placeholder="Buscar por nombre o código (ej. E-101)..."
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    style={{ flex: '1 1 250px', padding: '0.5rem' }}
-                />
-                <input
-                    type="number"
-                    placeholder="Precio mín."
-                    min="0"
-                    step="0.5"
-                    value={precioMin}
-                    onChange={(e) => setPrecioMin(e.target.value)}
-                    style={{ width: '130px', padding: '0.5rem' }}
-                />
-                <input
-                    type="number"
-                    placeholder="Precio máx."
-                    min="0"
-                    step="0.5"
-                    value={precioMax}
-                    onChange={(e) => setPrecioMax(e.target.value)}
-                    style={{ width: '130px', padding: '0.5rem' }}
-                />
-                <button type="submit" style={{ padding: '0.5rem 1rem', cursor: 'pointer' }}>
-                    Filtrar
-                </button>
-                <button type="button" onClick={limpiarFiltros} style={{ padding: '0.5rem 1rem', cursor: 'pointer' }}>
-                    Limpiar
-                </button>
+            <form className="catalog-filters" onSubmit={manejarBuscar}>
+                <label className="catalog-field" htmlFor="buscar-estilo">
+                    Buscar por nombre o código
+                    <input
+                        className="catalog-input"
+                        id="buscar-estilo"
+                        type="search"
+                        placeholder="Ej. Oxford, E-101"
+                        value={q}
+                        onChange={(e) => setQ(e.target.value)}
+                    />
+                </label>
+
+                <div className="catalog-price-fields">
+                    <label className="catalog-field" htmlFor="precio-minimo">
+                        Precio mínimo
+                        <input
+                            className="catalog-input"
+                            id="precio-minimo"
+                            type="number"
+                            placeholder="$ 0"
+                            min="0"
+                            step="0.5"
+                            value={precioMin}
+                            onChange={(e) => setPrecioMin(e.target.value)}
+                        />
+                    </label>
+                    <label className="catalog-field" htmlFor="precio-maximo">
+                        Precio máximo
+                        <input
+                            className="catalog-input"
+                            id="precio-maximo"
+                            type="number"
+                            placeholder="$ 0"
+                            min="0"
+                            step="0.5"
+                            value={precioMax}
+                            onChange={(e) => setPrecioMax(e.target.value)}
+                        />
+                    </label>
+                </div>
+
+                <div className="catalog-filter-actions">
+                    <button className="app-button app-button--primary" type="submit">Aplicar filtros</button>
+                    <button className="app-button app-button--secondary" type="button" onClick={limpiarFiltros}>
+                        Limpiar
+                    </button>
+                </div>
             </form>
 
-            {/* Estados de carga y error */}
-            {cargando && <p>Cargando estilos...</p>}
-            {error && <p style={{ color: 'crimson' }}>{error}</p>}
-
-            {/* Sin resultados */}
-            {!cargando && !error && estilos.length === 0 && (
-                <p>No se encontraron estilos con esos filtros.</p>
+            {!cargando && !error && estilos.length > 0 && (
+                <div className="catalog-results-line">
+                    <span><strong>{paginacion.totalRegistros}</strong> estilos encontrados</span>
+                    <span>Ordenados por nombre</span>
+                </div>
             )}
 
-            {/* Grid de Cards */}
+            {cargando && (
+                <div className="catalog-state state-card" role="status" aria-live="polite">
+                    <span className="loading-spinner" aria-hidden="true" />
+                    <span>Cargando estilos...</span>
+                </div>
+            )}
+
+            {error && (
+                <div className="catalog-state state-card" role="alert">
+                    <div>
+                        <p className="state-message state-message--error">{error}</p>
+                        <button className="app-button app-button--secondary" type="button" onClick={() => cargarEstilos()}>
+                            Reintentar
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {!cargando && !error && estilos.length === 0 && (
+                <div className="catalog-empty">
+                    <span className="catalog-empty-icon" aria-hidden="true">⌕</span>
+                    <h2>No encontramos estilos</h2>
+                    <p>Prueba con otro nombre, código o rango de precio, o limpia los filtros para ver todo el catálogo.</p>
+                    <button className="app-button app-button--secondary" type="button" onClick={limpiarFiltros}>
+                        Limpiar filtros
+                    </button>
+                </div>
+            )}
+
             {!cargando && !error && estilos.length > 0 && (
                 <>
-                    <div style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-                        gap: '1.25rem'
-                    }}>
+                    <div className="catalog-grid">
                         {estilos.map((estilo) => (
-                            <Link
-                                key={estilo._id}
-                                to={`/estilos/${estilo._id}`}
-                                style={{
-                                    textDecoration: 'none',
-                                    color: 'inherit',
-                                    border: '1px solid #ddd',
-                                    borderRadius: '8px',
-                                    overflow: 'hidden',
-                                    display: 'flex',
-                                    flexDirection: 'column'
-                                }}
-                            >
-                                <img
-                                    src={estilo.fotoPrincipal}
-                                    alt={estilo.nombre}
-                                    style={{ width: '100%', height: '180px', objectFit: 'cover', backgroundColor: '#f4f4f4' }}
-                                />
-                                <div style={{ padding: '1rem' }}>
-                                    <span style={{
-                                        fontSize: '0.8rem',
-                                        backgroundColor: '#eee',
-                                        padding: '0.2rem 0.5rem',
-                                        borderRadius: '4px',
-                                        fontWeight: 'bold'
-                                    }}>
-                                        {estilo.codigo}
-                                    </span>
-                                    <h3 style={{ margin: '0.5rem 0' }}>{estilo.nombre}</h3>
-                                    <p style={{ margin: 0, fontWeight: 'bold', color: '#2b6cb0' }}>
-                                        ${Number(estilo.precioPorPar).toFixed(2)} / par
-                                    </p>
+                            <Link key={estilo._id} to={`/estilos/${estilo._id}`} className="catalog-card">
+                                <img className="catalog-card-image" src={estilo.fotoPrincipal} alt={estilo.nombre} />
+                                <div className="catalog-card-content">
+                                    <div className="catalog-card-topline">
+                                        <span className="catalog-code">{estilo.codigo}</span>
+                                        <span className="catalog-card-price">
+                                            ${Number(estilo.precioPorPar).toFixed(2)} / par
+                                        </span>
+                                    </div>
+                                    <h2>{estilo.nombre}</h2>
+                                    <span className="catalog-card-link">Ver detalles <span aria-hidden="true">→</span></span>
                                 </div>
                             </Link>
                         ))}
                     </div>
 
-                    {/* Paginación */}
-                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '2rem' }}>
+                    <nav className="catalog-pagination" aria-label="Paginación del catálogo">
                         <button
+                            className="app-button app-button--secondary"
+                            type="button"
                             disabled={page <= 1}
                             onClick={() => setPage((p) => p - 1)}
-                            style={{ padding: '0.4rem 0.8rem' }}
                         >
                             Anterior
                         </button>
                         <span>
-                            Página {paginacion.page} de {paginacion.totalPaginas || 1} ({paginacion.totalRegistros} estilos)
+                            Página <strong>{paginacion.page}</strong> de <strong>{paginacion.totalPaginas || 1}</strong>
                         </span>
                         <button
+                            className="app-button app-button--secondary"
+                            type="button"
                             disabled={page >= paginacion.totalPaginas}
                             onClick={() => setPage((p) => p + 1)}
-                            style={{ padding: '0.4rem 0.8rem' }}
                         >
                             Siguiente
                         </button>
-                    </div>
+                    </nav>
                 </>
             )}
         </div>
