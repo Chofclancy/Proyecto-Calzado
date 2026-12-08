@@ -25,7 +25,44 @@ async function listar(usuarioId, filtros = {}) {
     const consulta = { usuario: usuarioId };
 
     if (filtros.estado) {
+        if (!['abierta', 'cerrada'].includes(filtros.estado)) {
+            throw new AppError('El estado de la nómina no es válido', 400);
+        }
+
         consulta.estado = filtros.estado;
+    }
+
+    if (filtros.fechaDesde || filtros.fechaHasta) {
+        consulta.fechaApertura = {};
+
+        if (filtros.fechaDesde) {
+            const desde = new Date(filtros.fechaDesde);
+
+            if (isNaN(desde.getTime())) {
+                throw new AppError('La fecha inicial no es válida', 400);
+            }
+
+            consulta.fechaApertura.$gte = desde;
+        }
+
+        if (filtros.fechaHasta) {
+            const hasta = new Date(filtros.fechaHasta);
+
+            if (isNaN(hasta.getTime())) {
+                throw new AppError('La fecha final no es válida', 400);
+            }
+
+            hasta.setHours(23, 59, 59, 999);
+            consulta.fechaApertura.$lte = hasta;
+        }
+
+        if (
+            consulta.fechaApertura.$gte &&
+            consulta.fechaApertura.$lte &&
+            consulta.fechaApertura.$gte > consulta.fechaApertura.$lte
+        ) {
+            throw new AppError('El rango de fechas no es válido', 400);
+        }
     }
 
     const [nominas, total] = await Promise.all([

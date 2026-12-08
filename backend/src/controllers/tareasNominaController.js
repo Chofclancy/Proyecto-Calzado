@@ -1,14 +1,15 @@
 const tareasNominaService = require('../services/tareasNominaService');
 
 async function listar(req, res) {
-    const tareas = await tareasNominaService.listar(
+    const resultado = await tareasNominaService.listar(
         req.usuarioId,
-        req.params.id
+        req.params.id,
+        req.query
     );
 
     res.status(200).json({
         ok: true,
-        tareas
+        ...resultado
     });
 }
 
