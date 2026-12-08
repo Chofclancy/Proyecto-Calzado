@@ -34,8 +34,17 @@ async function obtenerPorId(req, res) {
     });
 }
 
-module.exports = {
-    abrir,
-    listar,
-    obtenerPorId
-};
+async function cerrar(req, res) {
+    const nomina = await nominasService.cerrar(
+        req.usuarioId,
+        req.params.id
+    );
+
+    res.status(200).json({
+        ok: true,
+        mensaje: 'Nómina cerrada correctamente',
+        nomina
+    });
+}
+
+module.exports = {abrir, listar, obtenerPorId, cerrar};

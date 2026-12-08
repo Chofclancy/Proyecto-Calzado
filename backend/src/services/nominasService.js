@@ -88,8 +88,41 @@ async function obtenerPorId(usuarioId, nominaId) {
     };
 }
 
-module.exports = {
-    abrir,
-    listar,
-    obtenerPorId
-};
+async function cerrar(usuarioId, nominaId) {
+    const nomina = await Nomina.findOne({
+        _id: nominaId,
+        usuario: usuarioId
+    });
+
+    if (!nomina) {
+        throw new AppError('Nómina no encontrada', 404);
+    }
+
+    if (nomina.estado === 'cerrada') {
+        throw new AppError('La nómina ya está cerrada', 409);
+    }
+
+    if (nomina.tareas.length === 0) {
+        throw new AppError('No puedes cerrar una nómina sin tareas', 400);
+    }
+
+    const totalPares = nomina.tareas.reduce(
+        (total, tarea) => total + tarea.pares,
+        0
+    );
+
+    const totalPagar = nomina.tareas.reduce(
+        (total, tarea) => total + tarea.subtotal,
+        0
+    );
+
+    nomina.totalPares = totalPares;
+    nomina.totalPagar = totalPagar;
+    nomina.estado = 'cerrada';
+    nomina.fechaCierre = new Date();
+
+    await nomina.save();
+    return nomina;
+}
+
+module.exports = {abrir, listar, obtenerPorId, cerrar};
