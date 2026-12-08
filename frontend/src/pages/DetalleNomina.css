@@ -1,0 +1,240 @@
+.detalle-nomina-page {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.nomina-volver {
+    width: fit-content;
+    color: var(--color-brand);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.nomina-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: clamp(28px, 5vw, 48px);
+    border-radius: 18px;
+    background: linear-gradient(135deg, #304d40, #20382f);
+    color: white;
+}
+
+.nomina-kicker {
+    margin: 0 0 8px;
+    color: #a9c0ad;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.nomina-encabezado h1 {
+    margin: 0 0 10px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 400;
+}
+
+.nomina-encabezado p:last-child {
+    margin: 0;
+    color: #d0d9d1;
+}
+
+.nomina-estado {
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.nomina-estado.abierta {
+    background: #e4f2df;
+    color: #315c35;
+}
+
+.nomina-estado.cerrada {
+    background: #e8e9e7;
+    color: #535a53;
+}
+
+.nomina-resumen {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.nomina-resumen-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 23px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: white;
+}
+
+.nomina-resumen-card span {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.nomina-resumen-card strong {
+    color: var(--color-ink);
+    font-size: 1.45rem;
+}
+
+.nomina-resumen-card.nomina-total {
+    background: #edf3ed;
+    border-color: #d5e0d5;
+}
+
+.nomina-total strong {
+    color: var(--color-brand);
+}
+
+.nomina-seccion {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.nomina-seccion-titulo h2 {
+    margin: 0;
+    color: var(--color-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.7rem;
+    font-weight: 500;
+}
+
+.nomina-tabla-contenedor {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: white;
+}
+
+.nomina-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.nomina-tabla th,
+.nomina-tabla td {
+    padding: 17px 20px;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.9rem;
+}
+
+.nomina-tabla th {
+    background: #f0f3ee;
+    color: var(--color-brand);
+    font-size: 0.8rem;
+}
+
+.nomina-tabla tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.nomina-tareas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.nomina-tarea-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: white;
+}
+
+.nomina-tarea-card h3 {
+    margin: 0 0 5px;
+    color: var(--color-ink);
+    font-size: 1rem;
+}
+
+.nomina-tarea-card span,
+.nomina-tarea-card p {
+    color: var(--color-muted);
+    font-size: 0.82rem;
+}
+
+.nomina-tarea-card p {
+    margin: 8px 0 0;
+}
+
+.nomina-tarea-datos {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.nomina-tarea-datos strong {
+    color: var(--color-brand);
+}
+
+.nomina-vacio,
+.nomina-mensaje {
+    padding: 25px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: white;
+    color: var(--color-muted);
+}
+
+.nomina-mensaje {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.nomina-error {
+    color: #a33d35;
+}
+
+.nomina-fecha-cierre {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    text-align: right;
+}
+
+@media (max-width: 700px) {
+    .nomina-resumen {
+        grid-template-columns: 1fr;
+    }
+
+    .nomina-tareas {
+        grid-template-columns: 1fr;
+    }
+
+    .nomina-encabezado {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 450px) {
+    .nomina-tarea-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .nomina-tarea-datos {
+        align-items: flex-start;
+        text-align: left;
+    }
+}

@@ -7,6 +7,7 @@ import Registro from './pages/Registro';
 import Inicio from './pages/Inicio';
 import Estilos from './pages/Estilos';
 import DetalleEstilo from './pages/DetalleEstilo';
+import DetalleNomina from './pages/DetalleNomina';
 import Pendiente from './pages/Pendiente';
 import SinPermiso from './pages/SinPermiso';
 import NoEncontrada from './pages/NoEncontrada';
@@ -27,6 +28,7 @@ function App() {
                     <Route path="/estilos/:id" element={<RutaPrivada><DetalleEstilo /></RutaPrivada>} />
 
                     <Route path="/nominas" element={<RutaPrivada><Pendiente titulo="Mis nóminas" /></RutaPrivada>} />
+                    <Route path="/nominas/:id" element={<RutaPrivada><DetalleNomina /></RutaPrivada>} />
 
                     <Route path="/usuarios" element={<RutaPrivada roles={['dueño']}><Pendiente titulo="Usuarios" /></RutaPrivada>} />
 
