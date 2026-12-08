@@ -14,6 +14,7 @@ function autenticar(req, res, next) {
         const datos = jwt.verify(token, process.env.JWT_SECRET);
         req.usuarioId = datos.id;
         req.usuarioRol = datos.rol;
+        req.user = { id: datos.id, rol: datos.rol };
     } catch (error) {
         return next(new AppError('Sesión inválida o expirada', 401));
     }

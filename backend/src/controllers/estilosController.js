@@ -6,8 +6,17 @@ async function crear(req, res) {
 }
 
 async function listar(req, res) {
-    const estilos = await estilosService.listar();
-    res.status(200).json({ ok: true, estilos: estilos });
+    const resultado = await estilosService.listar(req.consultaEstilos);
+    res.status(200).json({
+        ok: true,
+        estilos: resultado.estilos,
+        paginacion: {
+            page: resultado.page,
+            limit: resultado.limit,
+            totalRegistros: resultado.totalRegistros,
+            totalPaginas: resultado.totalPaginas
+        }
+    });
 }
 
 async function obtenerPorId(req, res) {

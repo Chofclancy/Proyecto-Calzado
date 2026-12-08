@@ -1,4 +1,4 @@
-const moongoose = require('mongoose');
+const mongoose = require('mongoose');
 
 const notasSchema = new mongoose.Schema({
     texto: { type: String, required: true, trim: true },
@@ -8,4 +8,4 @@ const notasSchema = new mongoose.Schema({
 
 notasSchema.index({ usuario: 1, estilo: 1 });
 
-module.exports = mongoose.model('Notas', notasSchema);
+module.exports = mongoose.model('NotaEstilo', notasSchema, 'notas');

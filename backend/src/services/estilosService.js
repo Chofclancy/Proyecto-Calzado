@@ -5,8 +5,47 @@ async function crear(datos) {
     return Estilos.create(datos);
 }
 
-async function listar() {
-    return Estilos.find().sort({ nombre: 1 });
+function escaparRegex(texto) {
+    return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+async function listar(consulta) {
+    const filtro = {};
+
+    if (consulta.q) {
+        const coincidencia = new RegExp(escaparRegex(consulta.q), 'i');
+        filtro.$or = [
+            { nombre: coincidencia },
+            { codigo: coincidencia }
+        ];
+    }
+
+    if (consulta.precioMin !== undefined || consulta.precioMax !== undefined) {
+        filtro.precioPorPar = {};
+        if (consulta.precioMin !== undefined) {
+            filtro.precioPorPar.$gte = consulta.precioMin;
+        }
+        if (consulta.precioMax !== undefined) {
+            filtro.precioPorPar.$lte = consulta.precioMax;
+        }
+    }
+
+    const skip = (consulta.page - 1) * consulta.limit;
+    const [estilos, totalRegistros] = await Promise.all([
+        Estilos.find(filtro)
+            .sort({ nombre: 1 })
+            .skip(skip)
+            .limit(consulta.limit),
+        Estilos.countDocuments(filtro)
+    ]);
+
+    return {
+        estilos: estilos,
+        page: consulta.page,
+        limit: consulta.limit,
+        totalRegistros: totalRegistros,
+        totalPaginas: Math.ceil(totalRegistros / consulta.limit)
+    };
 }
 
 async function obtenerPorId(id) {
