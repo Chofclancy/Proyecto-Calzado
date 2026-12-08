@@ -5,7 +5,7 @@ const authRoutes = require('./authRoutes');
 const estilosRoutes = require('./estilosRoutes');
 const notasRoutes = require('./notasRoutes');
 const usuarioRoutes = require('./usuarioRoutes');
-const nominasRoutes = require('./nominasRoutes');
+const nominasRoutes = require('./nominasRoute');
 
 router.get('/health', function (req, res) {
     res.json({ ok: true, mensaje: 'API de Calzado funcionando' });
