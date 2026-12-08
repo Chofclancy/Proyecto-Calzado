@@ -1,4 +1,5 @@
 const Estilos = require('../models/estilos');
+const Nomina = require('../models/Nomina');
 const AppError = require('../utils/AppError');
 
 async function crear(datos) {
@@ -68,6 +69,18 @@ async function actualizar(id, datos) {
 }
 
 async function eliminar(id) {
+    const existe = await Estilos.exists({ _id: id });
+    if (!existe) {
+        throw new AppError('Estilo no encontrado', 404);
+    }
+
+    const estaEnNomina = await Nomina.exists({
+        'tareas.estilo': id
+    });
+    if (estaEnNomina) {
+        throw new AppError('No se puede eliminar el estilo porque está asociado a una nómina', 409);
+    }
+
     const estilo = await Estilos.findByIdAndDelete(id);
     if (!estilo) {
         throw new AppError('Estilo no encontrado', 404);
