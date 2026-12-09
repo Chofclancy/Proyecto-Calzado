@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { obtenerPorId } from '../services/nominasService';
+import { obtenerPorId, listarTareas} from '../services/nominasService';
 import './DetalleNomina.css';
 
 function formatoFecha(fecha) {
@@ -27,10 +27,25 @@ function DetalleNomina() {
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState('');
 
+    const [tareas, setTareas] = useState([]);
+    const [cargandoTareas, setCargandoTareas] = useState(true);
+    const [errorTareas, setErrorTareas] = useState('');
+
+    const [estilo, setEstilo] = useState('');
+    const [fechaDesde, setFechaDesde] = useState('');
+    const [fechaHasta, setFechaHasta] = useState('');
+
+    const [filtros, setFiltros] = useState({});
+    const [pagina, setPagina] = useState(1);
+
+    const [totalPaginas, setTotalPaginas] = useState(1);
+    const [totalTareas, setTotalTareas] = useState(0);
+
     useEffect(() => {
         async function cargarNomina() {
             try {
                 setCargando(true);
+                setError('');
                 const respuesta = await obtenerPorId(id);
                 setNomina(respuesta.nomina);
             } catch (error) {
@@ -39,12 +54,60 @@ function DetalleNomina() {
                 setCargando(false);
             }
         }
-
         cargarNomina();
     }, [id]);
 
+    useEffect(() => {
+        async function cargarTareas() {
+            try {
+                setCargandoTareas(true);
+                setErrorTareas('');
+
+                const respuesta = await listarTareas(id, {
+                    ...filtros,
+                    pagina,
+                    limite: 6
+                });
+
+                setTareas(respuesta.tareas || []);
+                setTotalPaginas(respuesta.totalPaginas || 1);
+                setTotalTareas(respuesta.total || 0);
+            } catch (error) {
+                setErrorTareas(error.message);
+                setTareas([]);
+            } finally {
+                setCargandoTareas(false);
+            }
+        }
+
+        cargarTareas();
+    }, [id, filtros, pagina]);
+
+    function aplicarFiltros(evento) {
+        evento.preventDefault();
+
+        setPagina(1);
+        setFiltros({
+            estilo: estilo.trim(),
+            fechaDesde,
+            fechaHasta
+        });
+    }
+
+    function limpiarFiltros() {
+        setEstilo('');
+        setFechaDesde('');
+        setFechaHasta('');
+        setPagina(1);
+        setFiltros({});
+    }
+
     if (cargando) {
-        return <div className="nomina-mensaje">Cargando información de la nómina...</div>;
+        return (
+            <div className="nomina-mensaje">
+                Cargando información de la nómina...
+            </div>
+        );
     }
 
     if (error) {
@@ -132,7 +195,9 @@ function DetalleNomina() {
                         </table>
                     </div>
                 ) : (
-                    <p className="nomina-vacio">Todavía no hay tareas registradas.</p>
+                    <p className="nomina-vacio">
+                        Todavía no hay tareas registradas.
+                    </p>
                 )}
             </section>
 
@@ -144,25 +209,117 @@ function DetalleNomina() {
                     </div>
                 </div>
 
-                {nomina.tareas?.length ? (
-                    <div className="nomina-tareas">
-                        {nomina.tareas.map((tarea, indice) => (
-                            <article className="nomina-tarea-card" key={tarea._id || indice}>
-                                <div>
-                                    <h3>{tarea.estilo?.nombre || 'Estilo sin nombre'}</h3>
-                                    <span>{tarea.estilo?.codigo || 'Sin código'}</span>
-                                    <p>{formatoFecha(tarea.fecha)}</p>
-                                </div>
-
-                                <div className="nomina-tarea-datos">
-                                    <span>{tarea.pares} pares</span>
-                                    <strong>{moneda(tarea.subtotal)}</strong>
-                                </div>
-                            </article>
-                        ))}
+                <form className="nomina-filtros" onSubmit={aplicarFiltros}>
+                    <div className="nomina-filtro-campo">
+                        <label htmlFor="filtro-estilo">Estilo</label>
+                        <input
+                            id="filtro-estilo"
+                            type="text"
+                            value={estilo}
+                            onChange={evento => setEstilo(evento.target.value)}
+                            placeholder="Nombre o código del estilo"
+                        />
                     </div>
+
+                    <div className="nomina-filtro-campo">
+                        <label htmlFor="filtro-desde">Desde</label>
+                        <input
+                            id="filtro-desde"
+                            type="date"
+                            value={fechaDesde}
+                            onChange={evento => setFechaDesde(evento.target.value)}
+                        />
+                    </div>
+
+                    <div className="nomina-filtro-campo">
+                        <label htmlFor="filtro-hasta">Hasta</label>
+                        <input
+                            id="filtro-hasta"
+                            type="date"
+                            value={fechaHasta}
+                            onChange={evento => setFechaHasta(evento.target.value)}
+                        />
+                    </div>
+
+                    <div className="nomina-filtro-acciones">
+                        <button type="submit" className="nomina-filtro-boton">
+                            Filtrar
+                        </button>
+
+                        <button
+                            type="button"
+                            className="nomina-limpiar-boton"
+                            onClick={limpiarFiltros}
+                        >
+                            Limpiar
+                        </button>
+                    </div>
+                </form>
+
+                {cargandoTareas ? (
+                    <p className="nomina-vacio">Cargando tareas...</p>
+                ) : errorTareas ? (
+                    <p className="nomina-vacio nomina-error">
+                        {errorTareas}
+                    </p>
+                ) : tareas.length ? (
+                    <>
+                        <div className="nomina-tareas">
+                            {tareas.map((tarea, indice) => (
+                                <article
+                                    className="nomina-tarea-card"
+                                    key={tarea._id || indice}
+                                >
+                                    <div>
+                                        <h3>
+                                            {tarea.estilo?.nombre || 'Estilo sin nombre'}
+                                        </h3>
+                                        <span>
+                                            {tarea.estilo?.codigo || 'Sin código'}
+                                        </span>
+                                        <p>{formatoFecha(tarea.fecha)}</p>
+                                    </div>
+
+                                    <div className="nomina-tarea-datos">
+                                        <span>{tarea.pares} pares</span>
+                                        <strong>{moneda(tarea.subtotal)}</strong>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+
+                        <div className="nomina-paginacion">
+                            <span>
+                                {totalTareas} tareas encontradas
+                            </span>
+
+                            <div className="nomina-paginacion-controles">
+                                <button
+                                    type="button"
+                                    onClick={() => setPagina(actual => actual - 1)}
+                                    disabled={pagina <= 1}
+                                >
+                                    Anterior
+                                </button>
+
+                                <span>
+                                    Página {pagina} de {totalPaginas}
+                                </span>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setPagina(actual => actual + 1)}
+                                    disabled={pagina >= totalPaginas}
+                                >
+                                    Siguiente
+                                </button>
+                            </div>
+                        </div>
+                    </>
                 ) : (
-                    <p className="nomina-vacio">No hay tareas registradas en esta nómina.</p>
+                    <p className="nomina-vacio">
+                        No hay tareas que coincidan con los filtros.
+                    </p>
                 )}
             </section>
 

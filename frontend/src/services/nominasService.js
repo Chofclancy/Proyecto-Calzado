@@ -17,6 +17,22 @@ async function listar(filtros = {}) {
     return pedir(`/nominas${consulta ? `?${consulta}` : ''}`);
 }
 
+async function listarTareas(nominaId, filtros = {}) {
+    const parametros = new URLSearchParams();
+
+    Object.entries(filtros).forEach(([clave, valor]) => {
+        if (valor !== undefined && valor !== '') {
+            parametros.append(clave, valor);
+        }
+    });
+
+    const consulta = parametros.toString();
+
+    return pedir(
+        `/nominas/${nominaId}/tareas${consulta ? `?${consulta}` : ''}`
+    );
+}
+
 async function abrir() {
     return pedir('/nominas', { metodo: 'POST' });
 }
@@ -28,4 +44,4 @@ async function registrarTarea(nominaId, datos) {
     });
 }
 
-export { obtenerPorId, listar, abrir, registrarTarea};
+export {obtenerPorId, listar, listarTareas, abrir, registrarTarea};
