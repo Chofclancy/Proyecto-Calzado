@@ -1,4 +1,5 @@
 const Nomina = require('../models/Nomina');
+const Estilos = require('../models/estilos');
 const AppError = require('../utils/AppError');
 
 async function abrir(usuarioId) {
@@ -23,6 +24,20 @@ async function listar(usuarioId, filtros = {}) {
     const limite = Math.min(Math.max(parseInt(filtros.limite, 10) || 10, 1), 100);
 
     const consulta = { usuario: usuarioId };
+
+    if (filtros.estilo?.trim()) {
+        const termino = filtros.estilo.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const estilos = await Estilos.find({
+            $or: [
+                { nombre: new RegExp(termino, 'i') },
+                { codigo: new RegExp(termino, 'i') }
+            ]
+        }).select('_id');
+
+        consulta['tareas.estilo'] = {
+            $in: estilos.map(estilo => estilo._id)
+        };
+    }
 
     if (filtros.estado) {
         if (!['abierta', 'cerrada'].includes(filtros.estado)) {

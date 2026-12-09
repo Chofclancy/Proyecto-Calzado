@@ -1,6 +1,24 @@
 
 # API de Nóminas
 
+## Consultar historial de nóminas
+
+**Método:** GET
+
+**Endpoint:** `/api/v1/nominas`
+
+**Autenticación:** Bearer Token (JWT)
+
+La respuesta incluye únicamente las nóminas del usuario autenticado. Admite
+paginación y los siguientes filtros opcionales:
+
+| Parámetro | Uso |
+| --- | --- |
+| `estado` | `abierta` o `cerrada` |
+| `fechaDesde`, `fechaHasta` | Rango inclusivo aplicado a la fecha de apertura |
+| `estilo` | Texto parcial que coincide con el nombre o código del estilo |
+| `pagina`, `limite` | Número de página y resultados por página |
+
 ## Consultar detalle de una nómina
 
 **Método:** GET

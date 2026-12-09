@@ -6,7 +6,11 @@ import './DetalleNomina.css';
 function formatoFecha(fecha) {
     if (!fecha) return 'Sin fecha';
 
-    return new Date(fecha).toLocaleDateString('es-MX', {
+    const fechaLegible = /^\d{4}-\d{2}-\d{2}$/.test(fecha)
+        ? new Date(`${fecha}T00:00:00`)
+        : new Date(fecha);
+
+    return fechaLegible.toLocaleDateString('es-MX', {
         day: '2-digit',
         month: 'long',
         year: 'numeric'
@@ -329,8 +333,10 @@ function DetalleNomina() {
                                     </div>
 
                                     <div className="nomina-tarea-datos">
-                                        <span>{tarea.pares} pares</span>
-                                        <strong>{moneda(tarea.subtotal)}</strong>
+                                        <span>
+                                            {tarea.pares} pares × {moneda(tarea.precioPorPar)} por par (precio congelado)
+                                        </span>
+                                        <strong>Subtotal: {moneda(tarea.subtotal)}</strong>
                                     </div>
                                 </article>
                             ))}

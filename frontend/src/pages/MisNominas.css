@@ -1,0 +1,283 @@
+.mis-nominas-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.mis-nominas-header {
+    margin-bottom: 4px;
+}
+
+.mis-nominas-header .page-title {
+    margin-top: 8px;
+}
+
+.mis-nominas-page .nomina-filtros {
+    display: grid;
+    align-items: end;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: white;
+}
+
+.mis-nominas-page .nomina-filtro-campo {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.mis-nominas-page .nomina-filtro-campo label {
+    color: var(--color-ink);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.mis-nominas-page .nomina-filtro-campo input,
+.mis-nominas-page .nomina-filtro-campo select {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+.mis-nominas-page .nomina-filtro-campo input:focus,
+.mis-nominas-page .nomina-filtro-campo select:focus {
+    outline: 2px solid #a9c0ad;
+    border-color: var(--color-brand);
+}
+
+.mis-nominas-page .nomina-filtro-acciones {
+    display: flex;
+    gap: 8px;
+}
+
+.mis-nominas-page .nomina-filtro-boton,
+.mis-nominas-page .nomina-limpiar-boton {
+    padding: 11px 15px;
+    border: 1px solid var(--color-brand);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.mis-nominas-page .nomina-filtro-boton {
+    background: var(--color-brand);
+    color: white;
+}
+
+.mis-nominas-page .nomina-limpiar-boton {
+    background: white;
+    color: var(--color-brand);
+}
+
+.mis-nominas-page .nomina-mensaje {
+    padding: 25px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: white;
+    color: var(--color-muted);
+}
+
+.mis-nominas-page .nomina-error {
+    color: #a33d35;
+}
+
+.mis-nominas-resultados {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.mis-nominas-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.mis-nominas-tarjeta {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 20px;
+    padding: 22px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: white;
+    text-decoration: none;
+    transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.mis-nominas-tarjeta:hover {
+    transform: translateY(-2px);
+    border-color: #bdc9be;
+    box-shadow: 0 12px 30px rgba(32, 42, 36, 0.08);
+}
+
+.mis-nominas-tarjeta-cabecera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.mis-nominas-etiqueta,
+.mis-nominas-totales small {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+.mis-nominas-tarjeta h2 {
+    margin: 7px 0 0;
+    color: var(--color-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+}
+
+.mis-nominas-tarjeta .nomina-estado {
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.mis-nominas-tarjeta .nomina-estado.abierta {
+    background: #e4f2df;
+    color: #315c35;
+}
+
+.mis-nominas-tarjeta .nomina-estado.cerrada {
+    background: #e8e9e7;
+    color: #535a53;
+}
+
+.mis-nominas-totales {
+    display: flex;
+    gap: 36px;
+}
+
+.mis-nominas-totales strong {
+    display: block;
+    margin-top: 6px;
+    color: var(--color-ink);
+    font-size: 1.05rem;
+}
+
+.mis-nominas-totales span:last-child strong {
+    color: var(--color-brand);
+}
+
+.mis-nominas-enlace {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 15px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-brand);
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.mis-nominas-vacio {
+    padding: 34px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: white;
+    text-align: center;
+}
+
+.mis-nominas-vacio h2 {
+    margin: 0 0 8px;
+    color: var(--color-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+}
+
+.mis-nominas-vacio p {
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.mis-nominas-page .nomina-paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 15px 0;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.mis-nominas-page .nomina-paginacion-controles {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mis-nominas-page .nomina-paginacion-controles button {
+    padding: 9px 13px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--color-brand);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.mis-nominas-page .nomina-paginacion-controles button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 1050px) {
+    .mis-nominas-page .nomina-filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mis-nominas-page .nomina-filtro-acciones {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 700px) {
+    .mis-nominas-lista {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 550px) {
+    .mis-nominas-page .nomina-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .mis-nominas-page .nomina-filtro-acciones {
+        grid-column: auto;
+    }
+
+    .mis-nominas-page .nomina-paginacion {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .mis-nominas-page .nomina-paginacion-controles {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+    }
+
+    .mis-nominas-totales {
+        justify-content: space-between;
+        gap: 12px;
+    }
+}

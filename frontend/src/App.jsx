@@ -8,7 +8,7 @@ import Inicio from './pages/Inicio';
 import Estilos from './pages/Estilos';
 import DetalleEstilo from './pages/DetalleEstilo';
 import DetalleNomina from './pages/DetalleNomina';
-import Pendiente from './pages/Pendiente';
+import MisNominas from './pages/MisNominas';
 import SinPermiso from './pages/SinPermiso';
 import NoEncontrada from './pages/NoEncontrada';
 import RegistrarTarea from './pages/RegistrarTarea';
@@ -29,7 +29,7 @@ function App() {
                     <Route path="/estilos" element={<RutaPrivada><Estilos /></RutaPrivada>} />
                     <Route path="/estilos/:id" element={<RutaPrivada><DetalleEstilo /></RutaPrivada>} />
 
-                    <Route path="/nominas" element={<RutaPrivada><Pendiente titulo="Mis nóminas" /></RutaPrivada>} />
+                    <Route path="/nominas" element={<RutaPrivada><MisNominas /></RutaPrivada>} />
                     <Route path="/nominas/:id" element={<RutaPrivada><DetalleNomina /></RutaPrivada>} />
 
                     <Route path="/nominas/:id/tareas/nueva" element={<RutaPrivada><RegistrarTarea /></RutaPrivada>}/>
