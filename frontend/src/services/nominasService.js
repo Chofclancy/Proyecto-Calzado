@@ -37,6 +37,12 @@ async function abrir() {
     return pedir('/nominas', { metodo: 'POST' });
 }
 
+async function cerrarNomina(id) {
+    return pedir(`/nominas/${id}/cerrar`, {
+        metodo: 'PATCH'
+    });
+}
+
 async function registrarTarea(nominaId, datos) {
     return pedir(`/nominas/${nominaId}/tareas`, {
         metodo: 'POST',
@@ -44,4 +50,4 @@ async function registrarTarea(nominaId, datos) {
     });
 }
 
-export {obtenerPorId, listar, listarTareas, abrir, registrarTarea};
+export {obtenerPorId, listar, listarTareas, abrir, cerrarNomina, registrarTarea};

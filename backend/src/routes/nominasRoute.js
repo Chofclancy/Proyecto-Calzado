@@ -14,6 +14,7 @@ router.use(autenticar);
 router.post('/', nominasController.abrir);
 router.get('/', nominasController.listar);
 router.get('/:id', nominasController.obtenerPorId);
+router.patch('/:id/cerrar', nominasController.cerrar);
 
 //operaciones de tareas
 router.get('/:id/tareas', tareasNominaController.listar);

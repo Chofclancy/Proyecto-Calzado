@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { obtenerPorId, listarTareas} from '../services/nominasService';
+import { obtenerPorId, listarTareas, cerrarNomina } from '../services/nominasService';
 import './DetalleNomina.css';
 
 function formatoFecha(fecha) {
@@ -41,11 +41,15 @@ function DetalleNomina() {
     const [totalPaginas, setTotalPaginas] = useState(1);
     const [totalTareas, setTotalTareas] = useState(0);
 
+    const [cerrando, setCerrando] = useState(false);
+    const [errorCierre, setErrorCierre] = useState('');
+
     useEffect(() => {
         async function cargarNomina() {
             try {
                 setCargando(true);
                 setError('');
+
                 const respuesta = await obtenerPorId(id);
                 setNomina(respuesta.nomina);
             } catch (error) {
@@ -54,6 +58,7 @@ function DetalleNomina() {
                 setCargando(false);
             }
         }
+
         cargarNomina();
     }, [id]);
 
@@ -102,6 +107,28 @@ function DetalleNomina() {
         setFiltros({});
     }
 
+    async function manejarCierre() {
+        const confirmar = window.confirm(
+            '¿Estás seguro de que deseas cerrar esta nómina? Ya no podrás registrar nuevas tareas.'
+        );
+
+        if (!confirmar) return;
+
+        try {
+            setCerrando(true);
+            setErrorCierre('');
+
+            await cerrarNomina(id);
+
+            const respuesta = await obtenerPorId(id);
+            setNomina(respuesta.nomina);
+        } catch (error) {
+            setErrorCierre(error.message);
+        } finally {
+            setCerrando(false);
+        }
+    }
+
     if (cargando) {
         return (
             <div className="nomina-mensaje">
@@ -140,12 +167,27 @@ function DetalleNomina() {
             </section>
 
             {nomina.estado === 'abierta' && (
-                <Link
-                    to={`/nominas/${id}/tareas/nueva`}
-                    className="nomina-volver"
-                >
-                    + Registrar tarea
-                </Link>
+                <div className="nomina-acciones">
+                    <Link
+                        to={`/nominas/${id}/tareas/nueva`}
+                        className="nomina-volver"
+                    >
+                        + Registrar tarea
+                    </Link>
+
+                    <button
+                        type="button"
+                        className="nomina-cerrar-boton"
+                        onClick={manejarCierre}
+                        disabled={cerrando}
+                    >
+                        {cerrando ? 'Cerrando nómina...' : 'Cerrar nómina'}
+                    </button>
+                </div>
+            )}
+
+            {errorCierre && (
+                <p className="nomina-error">{errorCierre}</p>
             )}
 
             <section className="nomina-resumen">
@@ -183,6 +225,7 @@ function DetalleNomina() {
                                     <th>Importe</th>
                                 </tr>
                             </thead>
+
                             <tbody>
                                 {nomina.porDia.map(dia => (
                                     <tr key={dia.fecha}>
@@ -242,7 +285,10 @@ function DetalleNomina() {
                     </div>
 
                     <div className="nomina-filtro-acciones">
-                        <button type="submit" className="nomina-filtro-boton">
+                        <button
+                            type="submit"
+                            className="nomina-filtro-boton"
+                        >
                             Filtrar
                         </button>
 
@@ -274,9 +320,11 @@ function DetalleNomina() {
                                         <h3>
                                             {tarea.estilo?.nombre || 'Estilo sin nombre'}
                                         </h3>
+
                                         <span>
                                             {tarea.estilo?.codigo || 'Sin código'}
                                         </span>
+
                                         <p>{formatoFecha(tarea.fecha)}</p>
                                     </div>
 

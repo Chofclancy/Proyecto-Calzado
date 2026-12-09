@@ -367,3 +367,32 @@
         gap: 6px;
     }
 }
+
+.nomina-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.nomina-cerrar-boton {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #a33d35;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.nomina-cerrar-boton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 500px) {
+    .nomina-acciones {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
