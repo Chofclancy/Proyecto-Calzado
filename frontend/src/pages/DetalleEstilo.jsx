@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { obtenerEstiloPorId } from '../services/estilosService';
+import AuthContext from '../context/AuthContext';
+import { obtenerEstiloPorId, actualizarEstilo, eliminarEstilo } from '../services/estilosService';
 import {
     obtenerNotasPorEstilo,
     crearNota,
@@ -11,6 +12,9 @@ import './DetalleEstilo.css';
 
 export default function DetalleEstilo() {
     const { id } = useParams();
+    const auth = useContext(AuthContext);
+    const puedeAdministrar = auth?.usuario
+        && (auth.usuario.rol === 'supervisor' || auth.usuario.rol === 'dueño');
 
     const [estilo, setEstilo] = useState(null);
     const [fotoActiva, setFotoActiva] = useState('');
@@ -23,6 +27,17 @@ export default function DetalleEstilo() {
     const [editandoId, setEditandoId] = useState(null);
     const [textoEditado, setTextoEditado] = useState('');
     const [errorNota, setErrorNota] = useState('');
+    const [mostrarEdicion, setMostrarEdicion] = useState(false);
+    const [codigo, setCodigo] = useState('');
+    const [nombre, setNombre] = useState('');
+    const [precioPorPar, setPrecioPorPar] = useState('');
+    const [fotoPrincipal, setFotoPrincipal] = useState('');
+    const [imagenes, setImagenes] = useState('');
+    const [fotoPrincipalArchivo, setFotoPrincipalArchivo] = useState(null);
+    const [imagenesArchivos, setImagenesArchivos] = useState([]);
+    const [errorEstilo, setErrorEstilo] = useState('');
+    const [exitoEstilo, setExitoEstilo] = useState('');
+    const [enviandoEstilo, setEnviandoEstilo] = useState(false);
 
     useEffect(() => {
         cargarDatos();
@@ -40,6 +55,11 @@ export default function DetalleEstilo() {
             setEstilo(datosEstilo);
             setFotoActiva(datosEstilo.fotoPrincipal);
             setNotas(resNotas.notas || resNotas || []);
+            setCodigo(datosEstilo.codigo || '');
+            setNombre(datosEstilo.nombre || '');
+            setPrecioPorPar(String(datosEstilo.precioPorPar ?? ''));
+            setFotoPrincipal(datosEstilo.fotoPrincipal || '');
+            setImagenes((datosEstilo.imagenes || []).join('\n'));
         } catch (err) {
             setError(err.message || 'No se pudo cargar el detalle del estilo');
         } finally {
@@ -82,6 +102,84 @@ export default function DetalleEstilo() {
             setNotas(notas.filter((n) => n._id !== notaId));
         } catch (err) {
             setErrorNota(err.message);
+        }
+    }
+
+    function mensajeErrorEstilo(err) {
+        if (err.estado === 403) return '403: No tienes permiso para realizar esta acción.';
+        if (err.estado === 409) return '409: ' + (err.message || 'El código ya existe o el estilo está registrado en una nómina.');
+        return err.message || 'Ocurrió un error.';
+    }
+
+    function abrirEdicion() {
+        setCodigo(estilo.codigo || '');
+        setNombre(estilo.nombre || '');
+        setPrecioPorPar(String(estilo.precioPorPar ?? ''));
+        setFotoPrincipal(estilo.fotoPrincipal || '');
+        setImagenes((estilo.imagenes || []).join('\n'));
+        setErrorEstilo('');
+        setExitoEstilo('');
+        setMostrarEdicion(true);
+    }
+
+    async function manejarActualizarEstilo(e) {
+        e.preventDefault();
+        setErrorEstilo('');
+        setExitoEstilo('');
+
+        if (!codigo.trim() || !nombre.trim() || !precioPorPar || (!fotoPrincipalArchivo && !fotoPrincipal.trim())) {
+            setErrorEstilo('Completa código, nombre, precio por par y una foto principal.');
+            return;
+        }
+
+        const fotosExtra = imagenes
+            .split('\n')
+            .map((url) => url.trim())
+            .filter(Boolean);
+
+        setEnviandoEstilo(true);
+        try {
+            let datos;
+            if (fotoPrincipalArchivo || imagenesArchivos.length > 0) {
+                datos = new FormData();
+                datos.append('codigo', codigo.trim());
+                datos.append('nombre', nombre.trim());
+                datos.append('precioPorPar', String(Number(precioPorPar)));
+                datos.append('fotoPrincipalUrl', fotoPrincipal.trim());
+                datos.append('imagenesExistentes', JSON.stringify(fotosExtra));
+                if (fotoPrincipalArchivo) datos.append('fotoPrincipal', fotoPrincipalArchivo);
+                imagenesArchivos.forEach((archivo) => datos.append('imagenes', archivo));
+            } else {
+                datos = {
+                    codigo: codigo.trim(),
+                    nombre: nombre.trim(),
+                    precioPorPar: Number(precioPorPar),
+                    fotoPrincipal: fotoPrincipal.trim(),
+                    imagenes: fotosExtra
+                };
+            }
+            const res = await actualizarEstilo(id, datos);
+            const actualizado = res.estilo || res;
+            setEstilo(actualizado);
+            setFotoActiva(actualizado.fotoPrincipal);
+            setMostrarEdicion(false);
+            setExitoEstilo('Estilo actualizado correctamente.');
+        } catch (err) {
+            setErrorEstilo(mensajeErrorEstilo(err));
+        } finally {
+            setEnviandoEstilo(false);
+        }
+    }
+
+    async function manejarEliminarEstilo() {
+        if (!window.confirm('¿Seguro que quieres eliminar este estilo?')) return;
+        setErrorEstilo('');
+        setExitoEstilo('');
+        try {
+            await eliminarEstilo(id);
+            window.location.assign('/estilos');
+        } catch (err) {
+            setErrorEstilo(mensajeErrorEstilo(err));
         }
     }
 
@@ -162,8 +260,70 @@ export default function DetalleEstilo() {
                     <h1 className="detail-title">{estilo.nombre}</h1>
                     <p className="detail-price-label">Precio por par</p>
                     <p className="detail-price">${Number(estilo.precioPorPar).toFixed(2)}</p>
+
+                    {puedeAdministrar && (
+                        <div className="detail-admin-actions">
+                            <button className="app-button app-button--secondary" type="button" onClick={abrirEdicion}>
+                                Editar estilo
+                            </button>
+                            <button className="app-button app-button--danger" type="button" onClick={manejarEliminarEstilo}>
+                                Eliminar estilo
+                            </button>
+                        </div>
+                    )}
                 </section>
             </div>
+
+            {puedeAdministrar && (mostrarEdicion || exitoEstilo || errorEstilo) && (
+                <section className="detail-admin-form state-card" aria-labelledby="editar-estilo-titulo">
+                    {exitoEstilo && <p className="detail-admin-message detail-admin-message--ok" role="status">{exitoEstilo}</p>}
+                    {mostrarEdicion && (
+                        <>
+                            <h2 id="editar-estilo-titulo">Editar estilo</h2>
+                            <form className="detail-style-form" onSubmit={manejarActualizarEstilo}>
+                                <label className="detail-style-field" htmlFor="editar-estilo-codigo">
+                                    Código
+                                    <input className="detail-style-input" id="editar-estilo-codigo" value={codigo} onChange={(e) => setCodigo(e.target.value)} />
+                                </label>
+                                <label className="detail-style-field" htmlFor="editar-estilo-nombre">
+                                    Nombre
+                                    <input className="detail-style-input" id="editar-estilo-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+                                </label>
+                                <label className="detail-style-field" htmlFor="editar-estilo-precio">
+                                    Precio por par
+                                    <input className="detail-style-input" id="editar-estilo-precio" type="number" min="0" step="0.01" value={precioPorPar} onChange={(e) => setPrecioPorPar(e.target.value)} />
+                                </label>
+                                <label className="detail-style-field" htmlFor="editar-estilo-foto">
+                                    Foto principal (URL opcional)
+                                    <input className="detail-style-input" id="editar-estilo-foto" type="url" value={fotoPrincipal} onChange={(e) => setFotoPrincipal(e.target.value)} />
+                                </label>
+                                <label className="detail-style-field" htmlFor="editar-estilo-foto-archivo">
+                                    Cambiar foto principal
+                                    <input className="detail-style-input" id="editar-estilo-foto-archivo" type="file" accept="image/*" onChange={(e) => setFotoPrincipalArchivo(e.target.files?.[0] || null)} />
+                                </label>
+                                <label className="detail-style-field detail-style-field--full" htmlFor="editar-estilo-imagenes">
+                                    Fotos extra por URL (una por línea)
+                                    <textarea className="detail-style-input detail-style-textarea" id="editar-estilo-imagenes" rows="3" value={imagenes} onChange={(e) => setImagenes(e.target.value)} />
+                                </label>
+                                <label className="detail-style-field detail-style-field--full" htmlFor="editar-estilo-imagenes-archivos">
+                                    Agregar fotos extra desde el dispositivo
+                                    <input className="detail-style-input" id="editar-estilo-imagenes-archivos" type="file" accept="image/*" multiple onChange={(e) => setImagenesArchivos(Array.from(e.target.files || []))} />
+                                </label>
+                                {errorEstilo && <p className="detail-admin-message detail-admin-message--error detail-style-field--full" role="alert">{errorEstilo}</p>}
+                                <div className="detail-style-actions detail-style-field--full">
+                                    <button className="app-button app-button--primary" type="submit" disabled={enviandoEstilo}>
+                                        {enviandoEstilo ? 'Guardando...' : 'Guardar cambios'}
+                                    </button>
+                                    <button className="app-button app-button--secondary" type="button" onClick={() => setMostrarEdicion(false)}>Cancelar</button>
+                                </div>
+                            </form>
+                        </>
+                    )}
+                    {!mostrarEdicion && errorEstilo && (
+                        <p className="detail-admin-message detail-admin-message--error" role="alert">{errorEstilo}</p>
+                    )}
+                </section>
+            )}
 
             <section className="detail-notes state-card" aria-labelledby="notes-title">
                 <header className="detail-note-heading">

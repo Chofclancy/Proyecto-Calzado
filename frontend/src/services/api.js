@@ -2,7 +2,12 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1';
 
 async function pedir(ruta, opciones) {
     const configuracion = opciones || {};
-    const cabeceras = { 'Content-Type': 'application/json' };
+    const cabeceras = {};
+    const esFormData = configuracion.cuerpo instanceof FormData;
+
+    if (!esFormData) {
+        cabeceras['Content-Type'] = 'application/json';
+    }
 
     const token = localStorage.getItem('token');
     if (token) {
@@ -14,7 +19,9 @@ async function pedir(ruta, opciones) {
         peticion.method = configuracion.metodo;
     }
     if (configuracion.cuerpo) {
-        peticion.body = JSON.stringify(configuracion.cuerpo);
+        peticion.body = esFormData
+            ? configuracion.cuerpo
+            : JSON.stringify(configuracion.cuerpo);
     }
 
     let respuesta;

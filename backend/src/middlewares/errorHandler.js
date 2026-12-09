@@ -15,7 +15,10 @@ function manejarErrores(error, req, res, next) {
 
     if (error.code === 11000) {
         codigo = 409;
-        mensaje = 'Ya existe un registro con ese valor';
+        var codigoDuplicado = error.keyValue && error.keyValue.codigo;
+        mensaje = codigoDuplicado
+            ? 'Ya existe un estilo con el código ' + codigoDuplicado
+            : 'Ya existe un registro con ese valor';
     }
 
     if (error.name === 'CastError') {
