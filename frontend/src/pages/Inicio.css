@@ -228,3 +228,184 @@
     padding: 22px;
   }
 }
+
+
+.dashboard-nomina {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dashboard-nomina-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 26px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.dashboard-nomina-encabezado p {
+  margin: 10px 0 0;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+.dashboard-nomina-encabezado > a,
+.dashboard-nomina-vacia > a {
+  color: var(--color-brand);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.dashboard-nomina-estado {
+  display: inline-flex;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #edf3ed;
+  color: var(--color-brand);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.dashboard-nomina-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dashboard-nomina-resumen article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.dashboard-nomina-resumen article span {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.dashboard-nomina-resumen article strong {
+  color: var(--color-ink);
+  font-size: 1.6rem;
+}
+
+.dashboard-tareas-dia {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dashboard-tareas-dia > h3 {
+  margin: 8px 0 4px;
+  color: var(--color-ink);
+  font-size: 1.15rem;
+}
+
+.dashboard-dia-card {
+  padding: 20px 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.dashboard-dia-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dashboard-dia-encabezado h4 {
+  margin: 0 0 5px;
+  color: var(--color-ink);
+  font-size: 0.98rem;
+}
+
+.dashboard-dia-encabezado span {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.dashboard-dia-totales {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  color: var(--color-brand);
+  font-size: 0.88rem;
+}
+
+.dashboard-dia-tareas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.dashboard-dia-tarea {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--color-muted);
+  font-size: 0.87rem;
+}
+
+.dashboard-nomina-detalle {
+  align-self: flex-start;
+  color: var(--color-brand);
+  font-size: 0.9rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.dashboard-nomina-mensaje,
+.dashboard-nomina-vacia {
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.dashboard-nomina-error {
+  color: #a33b32;
+}
+
+.dashboard-nomina-vacia h3 {
+  margin: 0 0 8px;
+  color: var(--color-ink);
+}
+
+.dashboard-nomina-vacia p {
+  margin: 0 0 16px;
+}
+
+@media (max-width: 600px) {
+  .dashboard-nomina-resumen {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-nomina-encabezado,
+  .dashboard-dia-encabezado {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-dia-totales {
+    align-items: flex-start;
+  }
+
+  .dashboard-dia-tarea {
+    flex-wrap: wrap;
+  }
+}
