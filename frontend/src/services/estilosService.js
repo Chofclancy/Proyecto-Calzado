@@ -24,6 +24,12 @@ export function obtenerEstiloPorId(id) {
 }
 
 export function crearEstilo(datos) {
+    if (datos instanceof FormData) {
+        return pedir('/estilos', {
+            metodo: 'POST',
+            cuerpo: datos
+        });
+    }
     return pedir('/estilos', {
         metodo: 'POST',
         cuerpo: datos
@@ -31,6 +37,12 @@ export function crearEstilo(datos) {
 }
 
 export function actualizarEstilo(id, datos) {
+    if (datos instanceof FormData) {
+        return pedir(`/estilos/${id}`, {
+            metodo: 'PUT',
+            cuerpo: datos
+        });
+    }
     return pedir(`/estilos/${id}`, {
         metodo: 'PUT',
         cuerpo: datos

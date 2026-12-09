@@ -1,9 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { obtenerEstilos } from '../services/estilosService';
+import AuthContext from '../context/AuthContext';
+import { obtenerEstilos, crearEstilo } from '../services/estilosService';
 import './Estilos.css';
 
 export default function Estilos() {
+    const auth = useContext(AuthContext);
+    const puedeAdministrar = auth?.usuario
+        && (auth.usuario.rol === 'supervisor' || auth.usuario.rol === 'dueño');
+
     const [estilos, setEstilos] = useState([]);
     const [paginacion, setPaginacion] = useState({ page: 1, totalPaginas: 1, totalRegistros: 0 });
     
@@ -16,6 +21,17 @@ export default function Estilos() {
     // Estados de interfaz
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState('');
+    const [mostrarFormulario, setMostrarFormulario] = useState(false);
+    const [codigo, setCodigo] = useState('');
+    const [nombre, setNombre] = useState('');
+    const [precioPorPar, setPrecioPorPar] = useState('');
+    const [fotoPrincipal, setFotoPrincipal] = useState('');
+    const [imagenes, setImagenes] = useState('');
+    const [fotoPrincipalArchivo, setFotoPrincipalArchivo] = useState(null);
+    const [imagenesArchivos, setImagenesArchivos] = useState([]);
+    const [errorFormulario, setErrorFormulario] = useState('');
+    const [exito, setExito] = useState('');
+    const [enviando, setEnviando] = useState(false);
 
     useEffect(() => {
         cargarEstilos();
@@ -65,6 +81,77 @@ export default function Estilos() {
             .finally(() => setCargando(false));
     }
 
+    function prepararNuevoEstilo() {
+        setErrorFormulario('');
+        setExito('');
+        setMostrarFormulario(true);
+    }
+
+    function cancelarNuevoEstilo() {
+        setMostrarFormulario(false);
+        setErrorFormulario('');
+    }
+
+    function mensajeErrorApi(err) {
+        if (err.estado === 403) return '403: No tienes permiso para realizar esta acción.';
+        if (err.estado === 409) return '409: ' + (err.message || 'El código ya existe o el estilo no se puede eliminar.');
+        return err.message || 'Ocurrió un error.';
+    }
+
+    async function manejarCrearEstilo(e) {
+        e.preventDefault();
+        setErrorFormulario('');
+        setExito('');
+
+        if (!codigo.trim() || !nombre.trim() || !precioPorPar || (!fotoPrincipalArchivo && !fotoPrincipal.trim())) {
+            setErrorFormulario('Completa código, nombre, precio por par y selecciona o escribe una foto principal.');
+            return;
+        }
+
+        const fotosExtra = imagenes
+            .split('\n')
+            .map((url) => url.trim())
+            .filter(Boolean);
+
+        setEnviando(true);
+        try {
+            let datos;
+            if (fotoPrincipalArchivo) {
+                datos = new FormData();
+                datos.append('codigo', codigo.trim());
+                datos.append('nombre', nombre.trim());
+                datos.append('precioPorPar', String(Number(precioPorPar)));
+                if (fotoPrincipal.trim()) datos.append('fotoPrincipalUrl', fotoPrincipal.trim());
+                datos.append('imagenesExistentes', JSON.stringify(fotosExtra));
+                datos.append('fotoPrincipal', fotoPrincipalArchivo);
+                imagenesArchivos.forEach((archivo) => datos.append('imagenes', archivo));
+            } else {
+                datos = {
+                    codigo: codigo.trim(),
+                    nombre: nombre.trim(),
+                    precioPorPar: Number(precioPorPar),
+                    fotoPrincipal: fotoPrincipal.trim(),
+                    imagenes: fotosExtra
+                };
+            }
+            await crearEstilo(datos);
+            setCodigo('');
+            setNombre('');
+            setPrecioPorPar('');
+            setFotoPrincipal('');
+            setImagenes('');
+            setFotoPrincipalArchivo(null);
+            setImagenesArchivos([]);
+            setMostrarFormulario(false);
+            setExito('Estilo creado correctamente.');
+            await cargarEstilos(1);
+        } catch (err) {
+            setErrorFormulario(mensajeErrorApi(err));
+        } finally {
+            setEnviando(false);
+        }
+    }
+
     return (
         <div className="page-container catalog-page">
             <header className="page-header">
@@ -73,7 +160,57 @@ export default function Estilos() {
                 <p className="page-description">
                     Consulta los modelos disponibles y encuentra sus especificaciones.
                 </p>
+                {puedeAdministrar && (
+                    <button className="app-button app-button--primary catalog-create-button" type="button" onClick={prepararNuevoEstilo}>
+                        Crear estilo
+                    </button>
+                )}
             </header>
+
+            {exito && <p className="catalog-admin-message catalog-admin-message--ok" role="status">{exito}</p>}
+
+            {puedeAdministrar && mostrarFormulario && (
+                <section className="catalog-admin-form state-card" aria-labelledby="crear-estilo-titulo">
+                    <h2 id="crear-estilo-titulo">Nuevo estilo</h2>
+                    <form className="catalog-style-form" onSubmit={manejarCrearEstilo}>
+                        <label className="catalog-field" htmlFor="nuevo-estilo-codigo">
+                            Código
+                            <input className="catalog-input" id="nuevo-estilo-codigo" value={codigo} onChange={(e) => setCodigo(e.target.value)} />
+                        </label>
+                        <label className="catalog-field" htmlFor="nuevo-estilo-nombre">
+                            Nombre
+                            <input className="catalog-input" id="nuevo-estilo-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+                        </label>
+                        <label className="catalog-field" htmlFor="nuevo-estilo-precio">
+                            Precio por par
+                            <input className="catalog-input" id="nuevo-estilo-precio" type="number" min="0" step="0.01" value={precioPorPar} onChange={(e) => setPrecioPorPar(e.target.value)} />
+                        </label>
+                        <label className="catalog-field" htmlFor="nuevo-estilo-foto">
+                            Foto principal (URL opcional)
+                            <input className="catalog-input" id="nuevo-estilo-foto" type="url" value={fotoPrincipal} onChange={(e) => setFotoPrincipal(e.target.value)} />
+                        </label>
+                        <label className="catalog-field" htmlFor="nuevo-estilo-foto-archivo">
+                            Foto principal desde el dispositivo
+                            <input className="catalog-input" id="nuevo-estilo-foto-archivo" type="file" accept="image/*" onChange={(e) => setFotoPrincipalArchivo(e.target.files?.[0] || null)} />
+                        </label>
+                        <label className="catalog-field catalog-field--full" htmlFor="nuevo-estilo-imagenes">
+                            Fotos extra por URL (una por línea)
+                            <textarea className="catalog-textarea" id="nuevo-estilo-imagenes" rows="3" value={imagenes} onChange={(e) => setImagenes(e.target.value)} />
+                        </label>
+                        <label className="catalog-field catalog-field--full" htmlFor="nuevo-estilo-imagenes-archivos">
+                            Fotos extra desde el dispositivo
+                            <input className="catalog-input" id="nuevo-estilo-imagenes-archivos" type="file" accept="image/*" multiple onChange={(e) => setImagenesArchivos(Array.from(e.target.files || []))} />
+                        </label>
+                        <div className="catalog-admin-actions catalog-field--full">
+                            {errorFormulario && <p className="catalog-admin-message catalog-admin-message--error" role="alert">{errorFormulario}</p>}
+                            <button className="app-button app-button--primary" type="submit" disabled={enviando}>
+                                {enviando ? 'Guardando...' : 'Crear estilo'}
+                            </button>
+                            <button className="app-button app-button--secondary" type="button" onClick={cancelarNuevoEstilo}>Cancelar</button>
+                        </div>
+                    </form>
+                </section>
+            )}
 
             <form className="catalog-filters" onSubmit={manejarBuscar}>
                 <label className="catalog-field" htmlFor="buscar-estilo">

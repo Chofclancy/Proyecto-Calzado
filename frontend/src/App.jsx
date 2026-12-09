@@ -12,6 +12,7 @@ import Pendiente from './pages/Pendiente';
 import SinPermiso from './pages/SinPermiso';
 import NoEncontrada from './pages/NoEncontrada';
 import RegistrarTarea from './pages/RegistrarTarea';
+import Usuarios from './pages/Usuarios';
 
 function App() {
     return (
@@ -33,8 +34,8 @@ function App() {
 
                     <Route path="/nominas/:id/tareas/nueva" element={<RutaPrivada><RegistrarTarea /></RutaPrivada>}/>
 
-                    <Route path="/usuarios" element={<RutaPrivada roles={['dueño']}><Pendiente titulo="Usuarios" /></RutaPrivada>} />
-
+                    <Route path="/usuarios" element={<RutaPrivada roles={['dueño']}><Usuarios /></RutaPrivada>} />
+                    
                     <Route path="/sin-permiso" element={<SinPermiso />} />
                     <Route path="*" element={<NoEncontrada />} />
                 </Routes>

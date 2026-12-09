@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Usuario = require('../models/Usuario');
 const AppError = require('../utils/AppError');
+const Nomina = require('../models/Nomina');
 
 async function crear(datos) {
     const existe = await Usuario.findOne({ correo: datos.correo.toLowerCase() });
@@ -97,6 +98,11 @@ async function cambiarRol(id, rol, idSolicitante) {
 async function eliminar(id, idSolicitante) {
     if (id === idSolicitante) {
         throw new AppError('No puedes eliminar tu propia cuenta', 409);
+    }
+
+    const tieneNominas = await Nomina.exists({ usuario: id });
+    if (tieneNominas) {
+        throw new AppError('No se puede eliminar el usuario porque tiene nóminas registradas', 409);
     }
 
     const usuario = await Usuario.findByIdAndDelete(id);
