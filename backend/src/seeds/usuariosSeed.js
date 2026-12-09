@@ -1,8 +1,6 @@
-require('dotenv').config();
 const bcrypt = require('bcryptjs');
-const mongoose = require('mongoose');
-const conectarDB = require('../config/db');
 const Usuario = require('../models/Usuario');
+const ejecutarSeed = require('./ejecutarSeed');
 
 const usuariosSemilla = [
     { nombre: 'Dueño Calzado', correo: 'dueno@calzado.com', rol: 'dueño' },
@@ -15,37 +13,28 @@ const usuariosSemilla = [
 async function sembrarUsuarios() {
     const hash = await bcrypt.hash('123456', 10);
 
-    const correos = usuariosSemilla.map(function (usuario) {
-        return usuario.correo;
-    });
+    await Promise.all(usuariosSemilla.map(function (usuario) {
+        return Usuario.findOneAndUpdate(
+            { correo: usuario.correo },
+            {
+                $set: {
+                    nombre: usuario.nombre,
+                    password: hash,
+                    rol: usuario.rol
+                }
+            },
+            { upsert: true, new: true, runValidators: true }
+        );
+    }));
 
-    await Usuario.deleteMany({ correo: { $in: correos } });
-
-    const documentos = usuariosSemilla.map(function (usuario) {
-        return {
-            nombre: usuario.nombre,
-            correo: usuario.correo,
-            password: hash,
-            rol: usuario.rol
-        };
-    });
-
-    await Usuario.insertMany(documentos);
-    console.log('Usuarios sembrados: ' + documentos.length);
-}
-
-async function ejecutarSolo() {
-    try {
-        await conectarDB();
-        await sembrarUsuarios();
-    } catch (error) {
-        console.log('Error en el seed de usuarios: ' + error.message);
-    }
-    await mongoose.disconnect();
+    console.log('Usuarios sembrados: ' + usuariosSemilla.length);
 }
 
 if (require.main === module) {
-    ejecutarSolo();
+    ejecutarSeed(sembrarUsuarios).catch(function (error) {
+        console.error('Error en el seed de usuarios:', error);
+        process.exitCode = 1;
+    });
 }
 
 module.exports = sembrarUsuarios;

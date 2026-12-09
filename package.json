@@ -1,0 +1,7 @@
+{
+  "name": "proyecto-calzado",
+  "private": true,
+  "scripts": {
+    "seed": "npm --prefix Backend run seed"
+  }
+}

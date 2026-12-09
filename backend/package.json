@@ -6,7 +6,11 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "seed:usuarios": "node src/seeds/usuariosSeed.js"
+    "seed": "node src/seeds/seedCompleto.js",
+    "seed:usuarios": "node src/seeds/usuariosSeed.js",
+    "seed:estilos": "node src/seeds/estilosSeed.js",
+    "seed:notas": "node src/seeds/notasSeed.js",
+    "seed:nominas": "node src/seeds/nominasSeed.js"
   },
   "keywords": [],
   "author": "",

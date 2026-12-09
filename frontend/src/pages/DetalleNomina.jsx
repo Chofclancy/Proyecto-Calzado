@@ -1,7 +1,26 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { obtenerPorId, listarTareas, cerrarNomina } from '../services/nominasService';
+import { obtenerEstilos } from '../services/estilosService';
+import {
+    obtenerPorId,
+    listarTareas,
+    cerrarNomina,
+    actualizarTarea
+} from '../services/nominasService';
 import './DetalleNomina.css';
+
+function fechaParaInput(fecha) {
+    const valor = new Date(fecha);
+    const anio = valor.getFullYear();
+    const mes = String(valor.getMonth() + 1).padStart(2, '0');
+    const dia = String(valor.getDate()).padStart(2, '0');
+
+    return `${anio}-${mes}-${dia}`;
+}
+
+function obtenerFechaActual() {
+    return fechaParaInput(new Date());
+}
 
 function formatoFecha(fecha) {
     if (!fecha) return 'Sin fecha';
@@ -30,6 +49,7 @@ function DetalleNomina() {
     const [nomina, setNomina] = useState(null);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState('');
+    const [versionDetalle, setVersionDetalle] = useState(0);
 
     const [tareas, setTareas] = useState([]);
     const [cargandoTareas, setCargandoTareas] = useState(true);
@@ -47,6 +67,11 @@ function DetalleNomina() {
 
     const [cerrando, setCerrando] = useState(false);
     const [errorCierre, setErrorCierre] = useState('');
+    const [tareaEnEdicion, setTareaEnEdicion] = useState(null);
+    const [estilos, setEstilos] = useState([]);
+    const [cargandoEstilos, setCargandoEstilos] = useState(false);
+    const [guardandoTarea, setGuardandoTarea] = useState(false);
+    const [errorEdicion, setErrorEdicion] = useState('');
 
     useEffect(() => {
         async function cargarNomina() {
@@ -64,7 +89,7 @@ function DetalleNomina() {
         }
 
         cargarNomina();
-    }, [id]);
+    }, [id, versionDetalle]);
 
     useEffect(() => {
         async function cargarTareas() {
@@ -90,7 +115,7 @@ function DetalleNomina() {
         }
 
         cargarTareas();
-    }, [id, filtros, pagina]);
+    }, [id, filtros, pagina, versionDetalle]);
 
     function aplicarFiltros(evento) {
         evento.preventDefault();
@@ -111,6 +136,79 @@ function DetalleNomina() {
         setFiltros({});
     }
 
+    async function iniciarEdicion(tarea) {
+        const estiloId = tarea.estilo?._id || tarea.estilo;
+
+        setErrorEdicion('');
+        setTareaEnEdicion({
+            id: tarea._id,
+            estilo: estiloId,
+            estiloOriginal: estiloId,
+            fecha: fechaParaInput(tarea.fecha),
+            pares: String(tarea.pares)
+        });
+
+        if (estilos.length) return;
+
+        try {
+            setCargandoEstilos(true);
+            const respuesta = await obtenerEstilos({ page: 1, limit: 100 });
+            setEstilos(respuesta.estilos || []);
+        } catch (error) {
+            setErrorEdicion(error.message || 'No se pudieron cargar los estilos.');
+            setTareaEnEdicion(null);
+        } finally {
+            setCargandoEstilos(false);
+        }
+    }
+
+    function cancelarEdicion() {
+        setTareaEnEdicion(null);
+        setErrorEdicion('');
+    }
+
+    async function guardarEdicion(evento) {
+        evento.preventDefault();
+        setErrorEdicion('');
+
+        if (!tareaEnEdicion.estilo) {
+            setErrorEdicion('Selecciona un estilo.');
+            return;
+        }
+
+        if (!tareaEnEdicion.fecha) {
+            setErrorEdicion('Selecciona la fecha del trabajo.');
+            return;
+        }
+
+        const pares = Number(tareaEnEdicion.pares);
+        if (!Number.isInteger(pares) || pares < 1) {
+            setErrorEdicion('La cantidad de pares debe ser un entero mayor a cero.');
+            return;
+        }
+
+        const datos = {
+            pares,
+            fecha: tareaEnEdicion.fecha
+        };
+
+        if (tareaEnEdicion.estilo !== tareaEnEdicion.estiloOriginal) {
+            datos.estilo = tareaEnEdicion.estilo;
+        }
+
+        try {
+            setGuardandoTarea(true);
+            await actualizarTarea(id, tareaEnEdicion.id, datos);
+            setTareaEnEdicion(null);
+            setPagina(1);
+            setVersionDetalle(actual => actual + 1);
+        } catch (error) {
+            setErrorEdicion(error.message || 'No se pudo actualizar la tarea.');
+        } finally {
+            setGuardandoTarea(false);
+        }
+    }
+
     async function manejarCierre() {
         const confirmar = window.confirm(
             '¿Estás seguro de que deseas cerrar esta nómina? Ya no podrás registrar nuevas tareas.'
@@ -126,6 +224,8 @@ function DetalleNomina() {
 
             const respuesta = await obtenerPorId(id);
             setNomina(respuesta.nomina);
+            setTareaEnEdicion(null);
+            setErrorEdicion('');
         } catch (error) {
             setErrorCierre(error.message);
         } finally {
@@ -315,31 +415,149 @@ function DetalleNomina() {
                 ) : tareas.length ? (
                     <>
                         <div className="nomina-tareas">
-                            {tareas.map((tarea, indice) => (
-                                <article
-                                    className="nomina-tarea-card"
-                                    key={tarea._id || indice}
-                                >
-                                    <div>
-                                        <h3>
-                                            {tarea.estilo?.nombre || 'Estilo sin nombre'}
-                                        </h3>
+                            {tareas.map((tarea, indice) => {
+                                const editando = tareaEnEdicion?.id === tarea._id;
+                                const estiloActualId = tarea.estilo?._id || tarea.estilo;
+                                const estiloActual = estilos.find(
+                                    item => item._id === estiloActualId
+                                ) || (typeof tarea.estilo === 'object' ? tarea.estilo : null);
+                                const estilosOpciones = estiloActual
+                                    && !estilos.some(item => item._id === estiloActualId)
+                                    ? [estiloActual, ...estilos]
+                                    : estilos;
+                                const estiloSeleccionado = estilosOpciones.find(
+                                    item => item._id === tareaEnEdicion?.estilo
+                                );
+                                const precioUnitario = tareaEnEdicion?.estilo === tareaEnEdicion?.estiloOriginal
+                                    ? tarea.precioPorPar
+                                    : estiloSeleccionado?.precioPorPar || 0;
 
-                                        <span>
-                                            {tarea.estilo?.codigo || 'Sin código'}
-                                        </span>
+                                return (
+                                    <article
+                                        className="nomina-tarea-card"
+                                        key={tarea._id || indice}
+                                    >
+                                        {editando ? (
+                                            <form
+                                                className="nomina-tarea-edicion"
+                                                onSubmit={guardarEdicion}
+                                            >
+                                                <label>
+                                                    Estilo
+                                                    <select
+                                                        value={tareaEnEdicion.estilo}
+                                                        onChange={evento => setTareaEnEdicion(actual => ({
+                                                            ...actual,
+                                                            estilo: evento.target.value
+                                                        }))}
+                                                        disabled={cargandoEstilos || guardandoTarea}
+                                                    >
+                                                        {estilosOpciones.map(item => (
+                                                            <option key={item._id} value={item._id}>
+                                                                {item.codigo} - {item.nombre}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </label>
 
-                                        <p>{formatoFecha(tarea.fecha)}</p>
-                                    </div>
+                                                <label>
+                                                    Fecha del trabajo
+                                                    <input
+                                                        type="date"
+                                                        value={tareaEnEdicion.fecha}
+                                                        max={obtenerFechaActual()}
+                                                        onChange={evento => setTareaEnEdicion(actual => ({
+                                                            ...actual,
+                                                            fecha: evento.target.value
+                                                        }))}
+                                                        disabled={guardandoTarea}
+                                                        required
+                                                    />
+                                                </label>
 
-                                    <div className="nomina-tarea-datos">
-                                        <span>
-                                            {tarea.pares} pares × {moneda(tarea.precioPorPar)} por par (precio congelado)
-                                        </span>
-                                        <strong>Subtotal: {moneda(tarea.subtotal)}</strong>
-                                    </div>
-                                </article>
-                            ))}
+                                                <label>
+                                                    Pares
+                                                    <input
+                                                        type="number"
+                                                        min="1"
+                                                        step="1"
+                                                        value={tareaEnEdicion.pares}
+                                                        onChange={evento => setTareaEnEdicion(actual => ({
+                                                            ...actual,
+                                                            pares: evento.target.value
+                                                        }))}
+                                                        disabled={guardandoTarea}
+                                                        required
+                                                    />
+                                                </label>
+
+                                                <p className="nomina-edicion-subtotal">
+                                                    Precio por par: {moneda(precioUnitario)} · Subtotal estimado:{' '}
+                                                    {moneda(precioUnitario * Number(tareaEnEdicion.pares || 0))}
+                                                    {tareaEnEdicion.estilo !== tareaEnEdicion.estiloOriginal
+                                                        && ' (se aplicará el precio actual del estilo)'}
+                                                </p>
+
+                                                {errorEdicion && (
+                                                    <p className="nomina-error" role="alert">
+                                                        {errorEdicion}
+                                                    </p>
+                                                )}
+
+                                                <div className="nomina-edicion-acciones">
+                                                    <button
+                                                        className="nomina-filtro-boton"
+                                                        type="submit"
+                                                        disabled={guardandoTarea || cargandoEstilos}
+                                                    >
+                                                        {guardandoTarea ? 'Guardando...' : 'Guardar cambios'}
+                                                    </button>
+                                                    <button
+                                                        className="nomina-limpiar-boton"
+                                                        type="button"
+                                                        onClick={cancelarEdicion}
+                                                        disabled={guardandoTarea}
+                                                    >
+                                                        Cancelar
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        ) : (
+                                            <>
+                                                <div>
+                                                    <h3>
+                                                        {tarea.estilo?.nombre || 'Estilo sin nombre'}
+                                                    </h3>
+
+                                                    <span>
+                                                        {tarea.estilo?.codigo || 'Sin código'}
+                                                    </span>
+
+                                                    <p>{formatoFecha(tarea.fecha)}</p>
+                                                </div>
+
+                                                <div className="nomina-tarea-datos">
+                                                    <span>
+                                                        {tarea.pares} pares × {moneda(tarea.precioPorPar)} por par (precio congelado)
+                                                    </span>
+                                                    <strong>Subtotal: {moneda(tarea.subtotal)}</strong>
+                                                </div>
+
+                                                {nomina.estado === 'abierta' && (
+                                                    <button
+                                                        className="nomina-tarea-editar-boton"
+                                                        type="button"
+                                                        onClick={() => iniciarEdicion(tarea)}
+                                                        disabled={cargandoEstilos || guardandoTarea}
+                                                    >
+                                                        Editar
+                                                    </button>
+                                                )}
+                                            </>
+                                        )}
+                                    </article>
+                                );
+                            })}
                         </div>
 
                         <div className="nomina-paginacion">

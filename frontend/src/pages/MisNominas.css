@@ -5,11 +5,32 @@
 }
 
 .mis-nominas-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
     margin-bottom: 4px;
 }
 
 .mis-nominas-header .page-title {
     margin-top: 8px;
+}
+
+.mis-nominas-acciones {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+}
+
+.mis-nominas-verificando {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.mis-nominas-estado-error {
+    margin: 0;
+    color: var(--color-error);
+    font-size: 0.9rem;
 }
 
 .mis-nominas-page .nomina-filtros {
@@ -251,6 +272,17 @@
 }
 
 @media (max-width: 700px) {
+    .mis-nominas-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .mis-nominas-acciones {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
     .mis-nominas-lista {
         grid-template-columns: 1fr;
     }

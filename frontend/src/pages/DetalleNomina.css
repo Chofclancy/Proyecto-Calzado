@@ -187,6 +187,67 @@
     color: var(--color-brand);
 }
 
+.nomina-tarea-editar-boton {
+    padding: 9px 13px;
+    border: 1px solid var(--color-brand);
+    border-radius: 8px;
+    background: white;
+    color: var(--color-brand);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.nomina-tarea-editar-boton:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.nomina-tarea-edicion {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.nomina-tarea-edicion label {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--color-ink);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.nomina-tarea-edicion input,
+.nomina-tarea-edicion select {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 11px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--color-ink);
+    font: inherit;
+}
+
+.nomina-edicion-subtotal,
+.nomina-tarea-edicion .nomina-error,
+.nomina-edicion-acciones {
+    grid-column: 1 / -1;
+}
+
+.nomina-edicion-subtotal {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.nomina-edicion-acciones {
+    display: flex;
+    gap: 8px;
+}
+
 .nomina-vacio,
 .nomina-mensaje {
     padding: 25px;
@@ -236,6 +297,10 @@
     .nomina-tarea-datos {
         align-items: flex-start;
         text-align: left;
+    }
+
+    .nomina-tarea-edicion {
+        grid-template-columns: 1fr;
     }
 }
 

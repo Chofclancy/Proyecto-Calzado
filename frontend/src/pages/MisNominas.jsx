@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { listar } from '../services/nominasService';
+import { Link, useNavigate } from 'react-router-dom';
+import { abrir, listar } from '../services/nominasService';
 import './MisNominas.css';
 
 function formatoFecha(fecha) {
@@ -25,7 +25,9 @@ function moneda(cantidad) {
 }
 
 function MisNominas() {
+    const navigate = useNavigate();
     const [nominas, setNominas] = useState([]);
+    const [nominaAbierta, setNominaAbierta] = useState(null);
     const [estado, setEstado] = useState('');
     const [fechaDesde, setFechaDesde] = useState('');
     const [fechaHasta, setFechaHasta] = useState('');
@@ -36,6 +38,10 @@ function MisNominas() {
     const [totalPaginas, setTotalPaginas] = useState(1);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState('');
+    const [cargandoNominaAbierta, setCargandoNominaAbierta] = useState(true);
+    const [errorNominaAbierta, setErrorNominaAbierta] = useState('');
+    const [abriendoNomina, setAbriendoNomina] = useState(false);
+    const [errorApertura, setErrorApertura] = useState('');
 
     useEffect(() => {
         async function cargarNominas() {
@@ -63,6 +69,40 @@ function MisNominas() {
         cargarNominas();
     }, [filtros, pagina]);
 
+    useEffect(() => {
+        let vigente = true;
+
+        async function cargarNominaAbierta() {
+            try {
+                const respuesta = await listar({
+                    estado: 'abierta',
+                    pagina: 1,
+                    limite: 1
+                });
+
+                if (vigente) {
+                    setNominaAbierta(respuesta.nominas?.[0] || null);
+                }
+            } catch (err) {
+                if (vigente) {
+                    setErrorNominaAbierta(
+                        err.message || 'No se pudo comprobar si tienes una nómina abierta.'
+                    );
+                }
+            } finally {
+                if (vigente) {
+                    setCargandoNominaAbierta(false);
+                }
+            }
+        }
+
+        cargarNominaAbierta();
+
+        return () => {
+            vigente = false;
+        };
+    }, []);
+
     function aplicarFiltros(evento) {
         evento.preventDefault();
         setPagina(1);
@@ -83,15 +123,71 @@ function MisNominas() {
         setFiltros({});
     }
 
+    async function abrirNuevaNomina() {
+        try {
+            setAbriendoNomina(true);
+            setErrorApertura('');
+
+            const respuesta = await abrir();
+            const nominaId = respuesta.nomina?._id;
+
+            if (!nominaId) {
+                throw new Error('El servidor no devolvió el identificador de la nómina.');
+            }
+
+            navigate(`/nominas/${nominaId}`);
+        } catch (err) {
+            setErrorApertura(err.message || 'No se pudo abrir la nómina.');
+        } finally {
+            setAbriendoNomina(false);
+        }
+    }
+
     return (
         <div className="page-container mis-nominas-page">
             <header className="mis-nominas-header">
-                <p className="page-eyebrow">Control de trabajo</p>
-                <h1 className="page-title">Mis nóminas</h1>
-                <p className="page-description">
-                    Consulta tus nóminas, filtra el historial y abre el detalle de cada periodo.
-                </p>
+                <div>
+                    <p className="page-eyebrow">Control de trabajo</p>
+                    <h1 className="page-title">Mis nóminas</h1>
+                    <p className="page-description">
+                        Consulta tus nóminas, filtra el historial y abre el detalle de cada periodo.
+                    </p>
+                </div>
+
+                <div className="mis-nominas-acciones">
+                    {cargandoNominaAbierta ? (
+                        <span className="mis-nominas-verificando" role="status">
+                            Verificando nómina abierta...
+                        </span>
+                    ) : errorNominaAbierta ? (
+                        <p className="mis-nominas-estado-error" role="alert">
+                            {errorNominaAbierta}
+                        </p>
+                    ) : nominaAbierta ? (
+                        <Link
+                            className="app-button app-button--primary"
+                            to={`/nominas/${nominaAbierta._id}`}
+                        >
+                            Ir a nómina abierta
+                        </Link>
+                    ) : (
+                        <button
+                            className="app-button app-button--primary"
+                            type="button"
+                            onClick={abrirNuevaNomina}
+                            disabled={abriendoNomina}
+                        >
+                            {abriendoNomina ? 'Abriendo nómina...' : 'Abrir nómina'}
+                        </button>
+                    )}
+                </div>
             </header>
+
+            {errorApertura && (
+                <p className="mis-nominas-estado-error" role="alert">
+                    {errorApertura}
+                </p>
+            )}
 
             <form className="nomina-filtros" onSubmit={aplicarFiltros}>
                 <div className="nomina-filtro-campo">

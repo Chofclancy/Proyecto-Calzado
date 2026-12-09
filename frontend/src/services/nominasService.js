@@ -50,4 +50,19 @@ async function registrarTarea(nominaId, datos) {
     });
 }
 
-export {obtenerPorId, listar, listarTareas, abrir, cerrarNomina, registrarTarea};
+async function actualizarTarea(nominaId, tareaId, datos) {
+    return pedir(`/nominas/${nominaId}/tareas/${tareaId}`, {
+        metodo: 'PUT',
+        cuerpo: datos
+    });
+}
+
+export {
+    obtenerPorId,
+    listar,
+    listarTareas,
+    abrir,
+    cerrarNomina,
+    registrarTarea,
+    actualizarTarea
+};
