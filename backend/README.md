@@ -52,7 +52,7 @@ npm run seed
 También se puede ejecutar desde `Backend` con el mismo comando. La secuencia se ejecuta en orden y se detiene si una etapa falla:
 
 1. Usuarios.
-2. Diez estilos.
+2. Quince estilos (cumple el mínimo de 15 documentos de la colección principal).
 3. Notas privadas de ejemplo asociadas a usuarios y estilos.
 4. Nóminas abiertas y cerradas con tareas.
 
